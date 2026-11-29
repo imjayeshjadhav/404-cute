@@ -2,7 +2,13 @@
 
 import { STAFF, decimalHour, formatHour, hoursUntilChange, onDuty } from "@/lib/data/staff";
 import { useNow } from "@/lib/hooks";
+import { clockTime } from "@/lib/format";
 import { Character } from "@/components/art/Cast";
+import { Says } from "@/components/story/Says";
+import { completeTask } from "@/lib/journey";
+import { useStory } from "@/lib/hooks";
+import { isStaffId } from "@/lib/journey-model";
+import { carrierLine } from "@/lib/story";
 
 /**
  * The staff and the rota. The board reads the visitor's own clock: whoever is
@@ -18,7 +24,9 @@ export function ShiftRota() {
   const on = STAFF.filter((p) => onDuty(p, hour));
   const off = STAFF.filter((p) => !onDuty(p, hour));
   const names = (list: typeof STAFF) => list.map((p) => p.name).join(" and ");
-  const clock = ready ? date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
+  const clock = ready ? clockTime(date) : "";
+  const story = useStory();
+  const carrier = story.carrier;
 
   return (
     <div>
@@ -36,15 +44,55 @@ export function ShiftRota() {
               <div className={`mx-auto w-28 transition-opacity duration-500 sm:w-32 ${awake ? "" : "opacity-70"}`}>
                 <Character animal={p.animal} asleep={!awake} title={`${p.name}, ${p.animal}, ${awake ? "awake" : "asleep"}`} />
               </div>
-              <p className="mt-2 font-[family-name:var(--font-display)] text-2xl text-soil-deep">{p.name}</p>
+              <p className="mt-2 font-[family-name:var(--font-display)] text-2xl text-wine">{p.name}</p>
               <p className="font-bold">{ready ? (awake ? "On shift" : "Asleep") : " "}</p>
             </li>
           );
         })}
       </ul>
 
+      {/* The story: the letter needs carrying, and only someone on shift can take it. */}
+      <section id="carry-it" tabIndex={-1} aria-labelledby="carry-title" className="counter-frame mt-10" data-carry>
+        <div className="counter-card">
+          <p className="font-hand text-xl text-ink">The greenhouse letter needs carrying</p>
+          <h2 id="carry-title" className="text-2xl text-wine sm:text-3xl">
+            {carrier ? "On its way" : "Who can take it?"}
+          </h2>
+          {carrier ? (
+            <>
+              <Says who={carrier} className="mt-3">
+                {carrierLine(carrier)}
+              </Says>
+              <p className="mt-3">
+                {names(STAFF.filter((p) => p.id === carrier))} is carrying the letter. When you have all three clues, deliver it at Seeds &amp; Parcels.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="mt-2">Only someone on shift can carry it. {ready ? `Right now that's ${names(on)}.` : "Checking who is awake..."}</p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                {ready &&
+                  on.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className="btn btn-ink"
+                      data-ask={p.id}
+                      onClick={() => {
+                        if (isStaffId(p.id)) completeTask("carrier", { carrier: p.id });
+                      }}
+                    >
+                      Ask {p.name} to carry it
+                    </button>
+                  ))}
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+
       <section aria-labelledby="rota-title" className="paper mt-10 rounded-3xl p-5 sm:p-8">
-        <h2 id="rota-title" className="text-3xl text-soil-deep">
+        <h2 id="rota-title" className="text-3xl text-wine">
           The rota
         </h2>
         <p className="mt-1 text-pencil">A day in your local time. The red line is now.</p>
@@ -91,7 +139,7 @@ export function ShiftRota() {
       <ul className="mt-10 grid gap-6 md:grid-cols-2">
         {STAFF.map((p) => (
           <li key={p.id} className="max-w-xl">
-            <h3 className="text-2xl text-soil-deep">{p.name}</h3>
+            <h3 className="text-2xl text-wine">{p.name}</h3>
             <p className="font-hand text-xl text-ink">{p.role}</p>
             <p className="mt-1">{p.bio}</p>
           </li>

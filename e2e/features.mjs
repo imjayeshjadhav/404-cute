@@ -318,6 +318,21 @@ export async function features(base) {
     check("Phone: the recovery button and the top of the gali are on the first screen", mr.btnBottom < mr.vh && mr.galiTop < mr.vh - 80, JSON.stringify(mr));
     check("Phone: the header is compact", mr.header < 150, `${mr.header}px`);
     await m.page.close();
+
+    // The brief: someone who ignores everything must still spot the way home. At 360px,
+    // the 404's Home link is on the first screen and nothing (guide, dock) sits on top of it.
+    for (const path of [DEMO, "/deep/missing/route"]) {
+      const s = await open(browser, base, path, { width: 360, height: 740, mobile: true });
+      const home = await s.page.evaluate(() => {
+        const link = [...document.querySelectorAll('main a[href="/"]')].find((a) => a.getBoundingClientRect().height > 0);
+        if (!link) return { found: false };
+        const b = link.getBoundingClientRect();
+        const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+        return { found: true, bottom: Math.round(b.bottom), vh: innerHeight, uncovered: Boolean(hit && (hit === link || link.contains(hit))), text: link.textContent.trim() };
+      });
+      check(`360px ${path}: Home is on the first screen and not covered`, home.found && home.bottom <= home.vh && home.uncovered, JSON.stringify(home));
+      await s.page.close();
+    }
   }
 
   await browser.close();

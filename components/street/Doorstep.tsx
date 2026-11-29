@@ -4,6 +4,10 @@ import { SECTION_BY_ID, firstSentence } from "@/lib/sections";
 import { formatPin, sortLetter } from "@/lib/sorter";
 import { doorsBetween, type PlanHouse, type StreetPlan } from "@/lib/street/plan";
 import { lotFacts, tenantNote, whyLine } from "@/lib/guide";
+import { shortDate } from "@/lib/format";
+import { useStory } from "@/lib/hooks";
+import { isDone } from "@/lib/journey-model";
+import { GALI_NOTE } from "@/lib/story";
 
 interface Props {
   plan: StreetPlan;
@@ -19,7 +23,7 @@ interface Props {
   mohallaCount: number;
 }
 
-const dateFormat = (t: number) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const dateFormat = shortDate;
 
 /**
  * The step in front of the selected door. Everything a visitor can learn by
@@ -29,6 +33,7 @@ const dateFormat = (t: number) => new Date(t).toLocaleDateString("en-GB", { day:
 export function Doorstep(props: Props) {
   const { plan, houses, house, visits, knocked, peeked, delivered, nudge, mohallaCount } = props;
   const outcome = useMemo(() => sortLetter(plan.address), [plan.address]);
+  const story = useStory();
 
   if (delivered) {
     const to = houses.find((h) => h.id === delivered);
@@ -41,7 +46,7 @@ export function Doorstep(props: Props) {
         <div className="grid gap-6 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
           <div>
             <p className="font-hand text-xl text-ink">Delivery slip, PIN {formatPin(plan.pin)}</p>
-            <h3 id="doorstep-title" className="mt-1 text-3xl text-soil-deep sm:text-4xl">
+            <h3 id="doorstep-title" className="mt-1 text-3xl text-wine sm:text-4xl">
               Delivered to {section.label}
             </h3>
             <p className="mt-3 max-w-xl">
@@ -83,6 +88,20 @@ export function Doorstep(props: Props) {
             </div>
           </div>
         </div>
+        {!story.quiet && !isDone(story, "register") && (
+          <div className="border-t border-dashed border-wax px-6 py-4 sm:px-8" data-gali-note>
+            <p>
+              <span className="font-hand text-xl text-ink">The house gave a note back: </span>
+              <span className="font-hand text-xl">{GALI_NOTE}</span>
+            </p>
+            <p className="mt-1 text-sm text-pencil">
+              That&rsquo;s the start of tonight&rsquo;s story: finding where the Old Greenhouse moved. It&rsquo;s optional, and your way home is above.
+            </p>
+            <Link href="/stamps" className="btn btn-paper btn-small mt-3">
+              Ask Tanuja at the register
+            </Link>
+          </div>
+        )}
         <p className="border-t border-soil/15 px-6 py-3 text-sm text-pencil sm:px-8">
           This address is now a house in your mohalla ({mohallaCount} {mohallaCount === 1 ? "house" : "houses"} so far).{" "}
           <Link href="/stamps" className="link-pencil">
@@ -109,7 +128,7 @@ export function Doorstep(props: Props) {
               <p className="font-hand text-xl text-ink">
                 Number {house.plate}, {section.keeper}
               </p>
-              <h3 id="doorstep-title" className="mt-1 text-2xl text-soil-deep sm:text-3xl">
+              <h3 id="doorstep-title" className="mt-1 text-2xl text-wine sm:text-3xl">
                 {knocked ? section.title : section.label}
               </h3>
               {!knocked && !peeked && (
@@ -136,7 +155,7 @@ export function Doorstep(props: Props) {
                 <blockquote className="mt-3 max-w-xl border-l-4 border-ink pl-4">
                   <span className="font-hand text-lg text-pencil">Through the letterbox you can read:</span>
                   <br />
-                  <strong className="font-[family-name:var(--font-display)] text-xl font-normal text-soil-deep">{section.heading}</strong>
+                  <strong className="font-[family-name:var(--font-display)] text-xl font-normal text-wine">{section.heading}</strong>
                   <br />
                   {firstSentence(section.intro)}
                 </blockquote>
@@ -148,7 +167,7 @@ export function Doorstep(props: Props) {
           {house.type === "lot" && house.lot && (
             <>
               <p className="font-hand text-xl text-ink">{house.lot.letterDoor ? `Number ${house.plate}, your letter's door` : `Number ${house.plate}, an empty plot`}</p>
-              <h3 id="doorstep-title" className="mt-1 text-2xl text-soil-deep sm:text-3xl">
+              <h3 id="doorstep-title" className="mt-1 text-2xl text-wine sm:text-3xl">
                 {house.lot.collapsed ? house.label : house.lot.prefix}
               </h3>
               {!knocked ? (
@@ -180,7 +199,7 @@ export function Doorstep(props: Props) {
           {house.type === "ghost" && house.ghost && (
             <>
               <p className="font-hand text-xl text-ink">Number {house.plate}, a ghost house</p>
-              <h3 id="doorstep-title" className="mt-1 break-all text-2xl text-soil-deep sm:text-3xl">
+              <h3 id="doorstep-title" className="mt-1 break-all text-2xl text-wine sm:text-3xl">
                 {house.ghost.address}
               </h3>
               <p className="mt-2 max-w-xl">

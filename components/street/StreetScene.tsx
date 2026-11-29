@@ -1,23 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { AnimatePresence, LazyMotion, MotionConfig, animate, domAnimation, m, useMotionValue, useReducedMotion } from "motion/react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { SECTION_BY_ID } from "@/lib/sections";
 import { formatPin } from "@/lib/sorter";
 import { withGhosts, type PlanHouse, type StreetPlan } from "@/lib/street/plan";
 import { arriveAtLine, arrivalLine, deliveredLine, kindLine, nudgeLine, peekHint, whyLine } from "@/lib/guide";
-import { knownIds, ghostsFor } from "@/lib/town-model";
+import { SECRET_NOTE } from "@/lib/story";
+import { knownIds, ghostsFor, type TownEntry } from "@/lib/town-model";
 import { recordDelivery, recordKnock, recordLost } from "@/lib/town";
 import { recordVisit, setSoundPref } from "@/lib/keepsakes";
-import { useSound, useTown, useVisits } from "@/lib/hooks";
+import { completeTask, openGuide } from "@/lib/journey";
+import { useReducedMotion, useSound, useTown, useVisits } from "@/lib/hooks";
 import { playBell, playKnock, playRattle, playRustle, playThunk } from "@/lib/sound";
 import { Guide, type GuideMood } from "@/components/art/Guide";
 import { HouseArt } from "./HouseSvg";
 import { Doorstep } from "./Doorstep";
 import { TownTeaser } from "./TownView";
 
-const spring = { type: "spring", stiffness: 170, damping: 24 } as const;
+/** How long the walker takes between doors (CSS transition, so it runs off the main thread). */
+const WALK_MS = 520;
 
 function scrollIntoViewIfNeeded(el: HTMLElement | null, smooth: boolean) {
   if (!el) return;
@@ -48,7 +50,11 @@ interface SlotProps {
   onActivate: (id: string) => void;
 }
 
-function Slot({ house: h, plan, selected, open, delivered, known, hint, night, setSlot, setButton, onActivate }: SlotProps) {
+/**
+ * One house on the gali. Memoised: a knock or a step only re-renders the one or
+ * two houses whose state changed, not every drawing on the street.
+ */
+const Slot = memo(function Slot({ house: h, plan, selected, open, delivered, known, hint, night, setSlot, setButton, onActivate }: SlotProps) {
   const letterDoor = h.type === "lot" && h.lot?.letterDoor;
   return (
     <li
@@ -96,7 +102,7 @@ function Slot({ house: h, plan, selected, open, delivered, known, hint, night, s
       </button>
     </li>
   );
-}
+});
 
 /**
  * The gali: the visitor's lost address laid out as a lane of houses. They
@@ -120,7 +126,17 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
     recordLost(plan.address);
   }, [plan.address]);
 
-  const ghosts = useMemo(() => ghostsFor(town, plan.address, 6), [town, plan.address]);
+  // Knocking writes to the mohalla, which hands back a new array. The ghost houses
+  // only depend on the other addresses, so key them on those: a knock must not
+  // rebuild every house drawing on the street.
+  const ghostKey = useMemo(
+    () => JSON.stringify(ghostsFor(town, plan.address, 6).map((e) => [e.a, e.t, e.to ?? null])),
+    [town, plan.address],
+  );
+  const ghosts = useMemo<TownEntry[]>(
+    () => (JSON.parse(ghostKey) as [string, number, TownEntry["to"] | null][]).map(([a, t, to]) => (to ? { a, t, to } : { a, t })),
+    [ghostKey],
+  );
   const known = useMemo(() => knownIds(town), [town]);
   const houses = useMemo(() => withGhosts(plan, ghosts), [plan, ghosts]);
   const night = visits >= 3 || town.length >= 3;
@@ -131,7 +147,7 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
   const [delivered, setDelivered] = useState<string | null>(null);
   const [nudge, setNudge] = useState<string | null>(null);
   const [said, setSaid] = useState<string | null>(null);
-  const [flyKey, setFlyKey] = useState(0);
+  const [fly, setFly] = useState<{ key: number; x: number } | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -140,7 +156,8 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
   const slots = useRef(new Map<string, HTMLLIElement>());
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const placed = useRef(false);
-  const wx = useMotionValue(0);
+  const walkerX = useRef(0);
+  const walkTimer = useRef<number | undefined>(undefined);
 
   const setSlot = useCallback((id: string, el: HTMLLIElement | null) => {
     if (el) slots.current.set(id, el);
@@ -168,21 +185,35 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
       const slot = slots.current.get(selectedId);
       const scroller = scrollRef.current;
       if (!slot || !scroller) return;
-      const target = slot.offsetLeft + slot.offsetWidth / 2;
+      // Door centre in the track's coordinates (the row of houses sits inside the track's padding).
+      const row = slot.offsetParent instanceof HTMLElement ? slot.offsetParent.offsetLeft : 0;
+      const target = row + slot.offsetLeft + slot.offsetWidth / 2;
       const walker = walkerRef.current;
-      const smooth = animated && !reduce && placed.current;
-      if (smooth) {
-        walker?.classList.add("walking");
-        animate(wx, target, { ...spring, onComplete: () => walker?.classList.remove("walking") });
-      } else {
-        wx.set(target);
+      const smooth = animated && !reduce && placed.current && target !== walkerX.current;
+      walkerX.current = target;
+      if (walker) {
+        // A compositor-only transform transition: no JavaScript runs while he walks.
+        walker.style.transition = smooth ? `transform ${WALK_MS}ms var(--ease-out-soft), opacity 300ms ease` : "opacity 300ms ease";
+        walker.style.transform = `translateX(${target}px)`;
+        walker.style.opacity = "1";
+        window.clearTimeout(walkTimer.current);
+        if (smooth) {
+          walker.classList.add("walking");
+          walkTimer.current = window.setTimeout(() => walker.classList.remove("walking"), WALK_MS);
+        } else {
+          walker.classList.remove("walking");
+        }
       }
-      scroller.scrollTo({ left: Math.max(0, target - scroller.clientWidth / 2), behavior: smooth ? "smooth" : "auto" });
-      if (walker) walker.style.opacity = "1";
+      const left = Math.min(Math.max(0, target - scroller.clientWidth / 2), Math.max(0, scroller.scrollWidth - scroller.clientWidth));
+      scroller.scrollTo({ left, behavior: smooth ? "smooth" : "auto" });
+      // Point the doorstep card's notch at this door, where it will sit once the street has scrolled.
+      panelRef.current?.style.setProperty("--door-x", `${Math.round(target - left + 2)}px`);
       placed.current = true;
     },
-    [selectedId, reduce, wx],
+    [selectedId, reduce],
   );
+
+  useEffect(() => () => window.clearTimeout(walkTimer.current), []);
 
   useLayoutEffect(() => {
     reposition(true);
@@ -200,12 +231,21 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
     window.requestAnimationFrame(() => buttons.current.get(id)?.focus({ preventScroll: true }));
   };
 
+  // The secret for the curious: three knocks on your letter's own empty door.
+  const letterKnocks = useRef(0);
   const knock = useCallback(
     (house: PlanHouse) => {
       setKnockedId(house.id);
       setNudge(null);
       sfx(playKnock);
       if (house.sectionId) recordKnock(plan.address, house.sectionId);
+      if (house.type === "lot" && house.lot?.letterDoor) {
+        letterKnocks.current += 1;
+        if (letterKnocks.current === 3) {
+          setSaid(SECRET_NOTE);
+          completeTask("secret");
+        }
+      }
     },
     [plan.address, sfx],
   );
@@ -224,6 +264,13 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
     },
     [houses, plan, knock],
   );
+
+  // Houses get one stable click handler, so clicking a door doesn't re-render the others.
+  const goRef = useRef(go);
+  useLayoutEffect(() => {
+    goRef.current = go;
+  }, [go]);
+  const activate = useCallback((id: string) => goRef.current(id, { knock: true }), []);
 
   const walk = (delta: number) => {
     const next = Math.min(houses.length - 1, Math.max(0, index + delta));
@@ -261,9 +308,10 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
     setNudge(null);
     setDelivered(selected.id);
     setKnockedId(selected.id);
-    setFlyKey((k) => k + 1);
+    if (!reduce) setFly((f) => ({ key: (f?.key ?? 0) + 1, x: walkerX.current }));
     setSaid(deliveredLine(selected, plan));
     recordDelivery(plan.address, selected.sectionId);
+    completeTask("delivered", { deliveredTo: selected.sectionId });
     window.setTimeout(() => sfx(playThunk), reduce ? 0 : 450);
   };
 
@@ -323,8 +371,6 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
   const canPeek = selected.type !== "ghost" && (selected.type !== "lot" || Boolean(selected.lot?.letterDoor));
 
   return (
-    <LazyMotion features={domAnimation} strict>
-      <MotionConfig reducedMotion="user">
         <section aria-labelledby="gali-title" data-gali className="relative">
           <h2 id="gali-title" className="sr-only">
             The gali: walk down your address
@@ -336,18 +382,9 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
             </div>
             <div className="paper relative mb-3 min-h-14 flex-1 rounded-2xl rounded-bl-sm px-3 py-2 sm:min-h-16 sm:px-4 sm:py-3">
               <span aria-hidden="true" className="absolute -left-2 bottom-3 h-4 w-4 rotate-45 border-b-[1.5px] border-l-[1.5px] border-soil/25 bg-cream" />
-              <AnimatePresence mode="wait" initial={false}>
-                <m.p
-                  key={line}
-                  initial={{ opacity: 0, y: 5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -5 }}
-                  transition={{ duration: 0.16 }}
-                  className="font-hand text-lg leading-snug text-graphite sm:text-[1.35rem]"
-                >
-                  {delivered ? "Go well, and mind the step on your way out." : line}
-                </m.p>
-              </AnimatePresence>
+              <p key={delivered ? "delivered" : line} className="bubble-line font-hand text-lg leading-snug text-graphite sm:text-[1.35rem]">
+                {delivered ? "Go well, and mind the step on your way out." : line}
+              </p>
               {/* Screen readers hear every line, and every nudge. */}
               <p className="sr-only" role="status" aria-live="polite">
                 {nudge ?? said ?? arrivalLine(visits, plan, ghosts.length)}
@@ -374,31 +411,41 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
                       night={night}
                       setSlot={setSlot}
                       setButton={setButton}
-                      onActivate={(id) => go(id, { knock: true })}
+                      onActivate={activate}
                     />
                   ))}
                 </ul>
-                <m.div ref={walkerRef} style={{ x: wx, opacity: 0 }} className="walker" aria-hidden="true">
+                <div ref={walkerRef} style={{ opacity: 0 }} className="walker" aria-hidden="true">
                   <Guide mood={mood} className="walker-art" />
                   <span className="walker-letter" />
-                </m.div>
-                <AnimatePresence>
-                  {flyKey > 0 && !reduce && (
-                    <m.span
-                      key={flyKey}
-                      className="fly-letter"
-                      aria-hidden="true"
-                      style={{ x: wx }}
-                      initial={{ y: -10, opacity: 1, scale: 1 }}
-                      animate={{ y: -42, opacity: 0, scale: 0.4 }}
-                      transition={{ duration: 0.7, ease: "easeOut" }}
-                    />
-                  )}
-                </AnimatePresence>
+                </div>
+                {fly && (
+                  <span key={fly.key} className="fly-letter-at" style={{ transform: `translateX(${fly.x}px)` }} aria-hidden="true">
+                    <span className="fly-letter" />
+                  </span>
+                )}
               </div>
             </div>
             <div className="gali-edge gali-edge-l" aria-hidden="true" />
             <div className="gali-edge gali-edge-r" aria-hidden="true" />
+          </div>
+
+          {/*
+            What the door you knocked on says appears right here, under the street,
+            with a notch pointing at that door: no scrolling away to read it.
+          */}
+          <div ref={panelRef} className="doorstep-at" aria-live="off" data-doorstep-at>
+            <Doorstep
+              plan={plan}
+              houses={houses}
+              house={selected}
+              visits={visits}
+              knocked={isKnocked}
+              peeked={isPeeked}
+              delivered={delivered}
+              nudge={nudge}
+              mohallaCount={town.length}
+            />
           </div>
 
           {/*
@@ -414,9 +461,9 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
               </button>
 
               <div className="dock-main">
-                {!delivered && !isKnocked && (
+                {!delivered && (!isKnocked || selected.id === letterId) && (
                   <button type="button" className="btn btn-ink" onClick={() => knock(selected)}>
-                    Knock
+                    {isKnocked ? "Knock again" : "Knock"}
                   </button>
                 )}
                 {!delivered && real && isKnocked && (
@@ -438,7 +485,7 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
                   </Link>
                 )}
                 {!delivered && (isKnocked || isPeeked) && (
-                  <button type="button" className="btn btn-paper btn-small" onClick={stepBack} aria-keyshortcuts="Escape">
+                  <button type="button" className="btn btn-paper btn-small dock-stepback" onClick={stepBack} aria-keyshortcuts="Escape">
                     Step back
                   </button>
                 )}
@@ -461,19 +508,10 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
             <button type="button" className="link-pencil min-h-11 px-1 text-sm font-bold" aria-pressed={sound} onClick={toggleSound}>
               Sound {sound ? "on" : "off"}
             </button>
-          </div>
-          <div ref={panelRef} className="mt-4" aria-live="off">
-            <Doorstep
-              plan={plan}
-              houses={houses}
-              house={selected}
-              visits={visits}
-              knocked={isKnocked}
-              peeked={isPeeked}
-              delivered={delivered}
-              nudge={nudge}
-              mohallaCount={town.length}
-            />
+            {/* On phones the guide lives here, so nothing floats over the gali. */}
+            <button type="button" className="link-pencil min-h-11 px-1 text-sm font-bold sm:hidden" onClick={openGuide} data-dock-guide>
+              Ask for help
+            </button>
           </div>
 
           <p className="mt-4 max-w-3xl text-[0.95rem] text-pencil" data-readout>
@@ -483,7 +521,5 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
           </p>
           {night && <TownTeaser entries={town} />}
         </section>
-      </MotionConfig>
-    </LazyMotion>
   );
 }

@@ -46,10 +46,10 @@ export const VIEW_W = 120;
 export const VIEW_H = 204;
 export const GROUND = 190;
 
-export const INK = "#a8173b";
+export const INK = "#592a35";
 const GRAPHITE = "#6d6461";
-const CREAM = "#fff6d6";
-const WALLS = ["#fff6d6", "#fbd0da", "#f6e19a", "#d9e4f5", "#d6ecd9"];
+const CREAM = "#fff1cb";
+const WALLS = ["#fff1cb", "#fbd0da", "#f6e19a", "#d9e4f5", "#d6ecd9"];
 const ROOFS = ["#b8532e", "#c21e46", "#2f4d8f", "#5a3e2e", "#256b3e"];
 const DOORS = ["#c21e46", "#2f4d8f", "#256b3e", "#e8a33d", "#5a3e2e"];
 const MARIGOLD = "#e8a33d";

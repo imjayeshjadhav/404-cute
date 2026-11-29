@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SECTION_BY_ID } from "@/lib/sections";
 import { PageHead } from "@/components/site/PageHead";
+import { ShiftReceipt } from "@/components/story/ShiftReceipt";
 
 const page = SECTION_BY_ID.credits;
 
@@ -22,7 +23,6 @@ const FONTS: Line[] = [
 
 const LIBRARIES: Line[] = [
   { item: "Next.js and React", by: "Vercel and Meta", licence: "MIT" },
-  { item: "Motion", by: "Motion Division", licence: "MIT" },
   { item: "Tailwind CSS", by: "Tailwind Labs", licence: "MIT" },
   { item: "puppeteer-core (tests only)", by: "the Puppeteer authors", licence: "Apache-2.0" },
   { item: "axe-core (tests only)", by: "Deque Systems", licence: "MPL-2.0" },
@@ -32,7 +32,7 @@ const LIBRARIES: Line[] = [
 function Section({ title, lines }: { title: string; lines: Line[] }) {
   return (
     <section aria-label={title} className="mt-6">
-      <h2 className="font-[family-name:var(--font-display)] text-xl text-soil-deep">{title}</h2>
+      <h2 className="font-[family-name:var(--font-display)] text-xl text-wine">{title}</h2>
       <ul className="mt-2">
         {lines.map((l) => (
           <li key={l.item} className="receipt-line">
@@ -55,12 +55,15 @@ export default function CreditsPage() {
     <main id="main" className="mx-auto max-w-3xl px-4 pt-6 sm:px-6 sm:pt-12">
       <PageHead id="credits" kicker="The archive" />
 
+      {/* The epilogue: the visitor's own shift, then who made the site. */}
+      <ShiftReceipt />
+
       <article className="receipt mx-auto mt-12 max-w-xl" aria-labelledby="receipt-title">
         <div className="text-center">
           <p lang="hi" className="font-deva text-2xl text-ink">
             छोटा डाक घर
           </p>
-          <h2 id="receipt-title" className="font-[family-name:var(--font-display)] text-2xl text-soil-deep">
+          <h2 id="receipt-title" className="font-[family-name:var(--font-display)] text-2xl text-wine">
             Chhota Dak Ghar
           </h2>
           <p className="text-sm text-pencil">Gali No. 404, Chhota Bazaar</p>
@@ -71,7 +74,7 @@ export default function CreditsPage() {
         <Section title="Libraries" lines={LIBRARIES} />
 
         <section aria-label="Art and sound" className="mt-6">
-          <h2 className="font-[family-name:var(--font-display)] text-xl text-soil-deep">Art and sound</h2>
+          <h2 className="font-[family-name:var(--font-display)] text-xl text-wine">Art and sound</h2>
           <p className="mt-2">
             Every house, character, stamp and postmark is hand-written SVG made for this project. The paper grain is an SVG noise filter. Sounds are synthesised live with the Web Audio API and stay off until you turn them on. There are no stock images, audio files or trackers.
           </p>
@@ -83,7 +86,7 @@ export default function CreditsPage() {
         </p>
 
         <section aria-labelledby="ai-title" className="mt-6">
-          <h2 id="ai-title" className="font-[family-name:var(--font-display)] text-xl text-soil-deep">
+          <h2 id="ai-title" className="font-[family-name:var(--font-display)] text-xl text-wine">
             AI disclosure
           </h2>
           <p className="mt-2">

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Young_Serif, Atkinson_Hyperlegible, Gochi_Hand, Kalam } from "next/font/google";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { GuideButton } from "@/components/story/GuideButton";
 import { SECTION_BY_ID, SITE_NAME } from "@/lib/sections";
 import "./globals.css";
 
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         <div className="flex-1">{children}</div>
         <SiteFooter />
+        <GuideButton />
       </body>
     </html>
   );

@@ -10,6 +10,7 @@ import { PencilUnderline } from "@/components/art/Postmark";
 import { BackButton } from "@/components/letter/BackButton";
 import { AskAtCounter } from "@/components/letter/AskAtCounter";
 import { StreetDirectory } from "@/components/street/StreetDirectory";
+import { LostInLanguages } from "@/components/letter/LostInLanguages";
 
 // The interactive gali is code-split, so the rest of the site never downloads it.
 // It is still rendered on the server, so the street is in the first HTML.
@@ -48,7 +49,7 @@ export default async function NotFound() {
       <header className="grid gap-x-12 gap-y-4 lg:grid-cols-2 lg:items-end">
         <div>
           <p className="anim-rise font-hand text-2xl text-ink">Error 404 at the dead letter desk</p>
-          <h1 className="anim-rise delay-1 mt-1 text-[2.6rem] text-soil-deep sm:text-6xl">This page packed up and moved.</h1>
+          <h1 className="anim-rise delay-1 mt-1 text-[2.6rem] text-wine sm:text-6xl">This page packed up and moved.</h1>
           <PencilUnderline className="mt-3 h-3 w-48 sm:w-72" />
         </div>
         <div>
@@ -79,11 +80,19 @@ export default async function NotFound() {
             )}
             <BackButton />
           </div>
+          <div className="hidden sm:block">
+            <LostInLanguages destLabel={suggestHome ? null : dest.label} destHref={suggestHome ? null : dest.href} />
+          </div>
         </div>
       </header>
 
       <div className="mt-6 sm:mt-8">
         <StreetScene plan={plan} />
+      </div>
+
+      {/* On phones the languages sit just below the gali, so the street stays on the first screen. */}
+      <div className="mt-6 sm:hidden">
+        <LostInLanguages destLabel={suggestHome ? null : dest.label} destHref={suggestHome ? null : dest.href} />
       </div>
 
       <div className="mt-12">

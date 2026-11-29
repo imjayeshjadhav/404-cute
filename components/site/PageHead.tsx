@@ -16,7 +16,7 @@ export function PageHead({ id, kicker, children }: { id: SectionId; kicker: stri
     <header className="flex flex-col-reverse items-start gap-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="max-w-2xl">
         <p className="anim-rise font-hand text-2xl text-ink">{kicker}</p>
-        <h1 className="anim-rise delay-1 mt-2 text-5xl text-soil-deep sm:text-6xl">{s.heading}</h1>
+        <h1 className="anim-rise delay-1 mt-2 text-5xl text-wine sm:text-6xl">{s.heading}</h1>
         <PencilUnderline className="mt-3 h-3 w-44 sm:w-64" />
         <p className="anim-rise delay-2 mt-5 text-lg leading-relaxed">{s.intro}</p>
         {children}

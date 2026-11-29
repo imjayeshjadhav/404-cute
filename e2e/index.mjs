@@ -4,13 +4,15 @@ import { bench } from "./bench.mjs";
 import { features } from "./features.mjs";
 import { defects } from "./defects.mjs";
 import { a11y } from "./a11y.mjs";
+import { perf } from "./perf.mjs";
+import { story } from "./story.mjs";
 
 /**
  * npm run test:e2e
  *   Starts the production server (run `npm run build` first), runs every suite, stops it.
  * BASE_URL=https://your-site.vercel.app npm run test:e2e
  *   Runs the same suites against a deployed site instead.
- * SUITE=bench|features|defects|a11y npm run test:e2e
+ * SUITE=bench|features|defects|a11y|story|perf npm run test:e2e
  *   Runs one suite only.
  */
 const external = process.env.BASE_URL?.replace(/\/$/, "");
@@ -41,7 +43,7 @@ try {
     await ready(base);
   }
   console.log(`Testing ${base}\n`);
-  const suites = { bench, features, defects, a11y };
+  const suites = { bench, features, defects, a11y, story, perf };
   const all = [];
   for (const [name, run] of Object.entries(suites)) {
     if (only && only !== name) continue;

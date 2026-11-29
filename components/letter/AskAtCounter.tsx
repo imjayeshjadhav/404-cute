@@ -69,7 +69,7 @@ export function AskAtCounter({ initialHint }: { initialHint: string }) {
     <section aria-labelledby={`${id}-title`} className="paper ruled rounded-3xl p-6 sm:p-10">
       <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <div>
-          <h2 id={`${id}-title`} className="text-3xl text-soil-deep sm:text-4xl">
+          <h2 id={`${id}-title`} className="text-3xl text-wine sm:text-4xl">
             Ask at the counter
           </h2>
           <p className="mt-3 text-pencil">Looking for something in particular? Write a few words and Jayesh will sniff out the right house.</p>

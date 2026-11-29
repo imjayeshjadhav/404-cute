@@ -27,7 +27,7 @@ export function Guide({
       focusable="false"
     >
       {/* ground shadow */}
-      <ellipse cx="110" cy="206" rx="72" ry="9" fill="#3b271c" opacity="0.18" />
+      <ellipse cx="110" cy="206" rx="72" ry="9" fill="#592a35" opacity="0.18" />
 
       {/* body */}
       <ellipse cx="110" cy="142" rx="72" ry="64" fill="#5a3e2e" />
@@ -36,9 +36,9 @@ export function Guide({
 
       {/* pencil tucked behind the ear */}
       <g transform="rotate(32 168 78)">
-        <rect x="163" y="44" width="10" height="46" rx="2" fill="#f2d26a" stroke="#3b271c" strokeWidth="2" />
-        <rect x="163" y="44" width="10" height="8" rx="2" fill="#f7a1b5" stroke="#3b271c" strokeWidth="2" />
-        <path d="M163 90 L168 102 L173 90 Z" fill="#fbe7a1" stroke="#3b271c" strokeWidth="2" strokeLinejoin="round" />
+        <rect x="163" y="44" width="10" height="46" rx="2" fill="#f2d26a" stroke="#592a35" strokeWidth="2" />
+        <rect x="163" y="44" width="10" height="8" rx="2" fill="#f7a1b5" stroke="#592a35" strokeWidth="2" />
+        <path d="M163 90 L168 102 L173 90 Z" fill="#fbe7a1" stroke="#592a35" strokeWidth="2" strokeLinejoin="round" />
         <path d="M166.6 97 L168 102 L169.4 97 Z" fill="#3c3633" />
       </g>
 
@@ -47,7 +47,7 @@ export function Guide({
       <path d="M58 92 Q110 80 162 92 L162 103 Q110 91 58 103 Z" fill="#c21e46" />
       <path d="M112 100 Q152 98 178 112 Q146 118 112 108 Z" fill="#24406f" stroke="#1f3463" strokeWidth="2" />
       <g transform="translate(99 58)">
-        <rect width="22" height="15" rx="2" fill="#fff6d6" stroke="#1f3463" strokeWidth="1.5" />
+        <rect width="22" height="15" rx="2" fill="#fff1cb" stroke="#1f3463" strokeWidth="1.5" />
         <path d="M0.8 1 L11 8.5 L21.2 1" fill="none" stroke="#c21e46" strokeWidth="1.6" />
       </g>
 
@@ -68,14 +68,14 @@ export function Guide({
         </g>
       )}
       {mood === "worried" && (
-        <g stroke="#3b271c" strokeWidth="3" strokeLinecap="round">
+        <g stroke="#592a35" strokeWidth="3" strokeLinecap="round">
           <path d="M78 104 L96 110" />
           <path d="M142 104 L124 110" />
         </g>
       )}
 
       {/* round spectacles */}
-      <g fill="rgb(255 246 214 / 0.22)" stroke="#3c3633" strokeWidth="3">
+      <g fill="rgb(255 241 203 / 0.22)" stroke="#3c3633" strokeWidth="3">
         <circle cx="88" cy="121" r="14" />
         <circle cx="132" cy="121" r="14" />
         <path d="M102 120 Q110 114 118 120" fill="none" />
@@ -101,9 +101,9 @@ export function Guide({
 
       {/* mouth */}
       {mood === "worried" ? (
-        <path d="M103 169 Q110 164 117 169" fill="none" stroke="#3b271c" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M103 169 Q110 164 117 169" fill="none" stroke="#592a35" strokeWidth="2.5" strokeLinecap="round" />
       ) : (
-        <path d="M102 165 Q110 172 118 165" fill="none" stroke="#3b271c" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M102 165 Q110 172 118 165" fill="none" stroke="#592a35" strokeWidth="2.5" strokeLinecap="round" />
       )}
 
       {/* big digging paws */}
@@ -111,7 +111,7 @@ export function Guide({
         <ellipse cx="58" cy="176" rx="20" ry="14" fill="#f4b6a6" />
         <ellipse cx="162" cy="176" rx="20" ry="14" fill="#f4b6a6" />
       </g>
-      <g stroke="#fff6d6" strokeWidth="3" strokeLinecap="round">
+      <g stroke="#fff1cb" strokeWidth="3" strokeLinecap="round">
         <path d="M44 170 l-6 -4 M48 180 l-7 1 M52 187 l-5 5" />
         <path d="M176 170 l6 -4 M172 180 l7 1 M168 187 l5 5" />
       </g>

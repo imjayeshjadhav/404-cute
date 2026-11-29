@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SECTION_BY_ID } from "@/lib/sections";
 import { PageHead } from "@/components/site/PageHead";
+import { NextDoor } from "@/components/story/Says";
 import { RateScale } from "@/components/rates/RateScale";
 
 const page = SECTION_BY_ID.rates;
@@ -14,6 +15,7 @@ export default function RatesPage() {
       <div className="mt-12">
         <RateScale />
       </div>
+      <NextDoor page="rates" />
     </main>
   );
 }

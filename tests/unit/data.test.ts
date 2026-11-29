@@ -250,3 +250,16 @@ describe("planter model", () => {
     }
   });
 });
+
+describe("format: hand-written dates and times", () => {
+  it("writes a short date in local time", async () => {
+    const { shortDate } = await import("../../lib/format");
+    assert.equal(shortDate(new Date(2026, 10, 29, 18, 5).getTime()), "29 Nov 2026");
+    assert.equal(shortDate(new Date(2027, 0, 3).getTime()), "3 Jan 2027");
+  });
+  it("writes a 24-hour clock with leading zeros", async () => {
+    const { clockTime } = await import("../../lib/format");
+    assert.equal(clockTime(new Date(2026, 10, 29, 7, 5)), "07:05");
+    assert.equal(clockTime(new Date(2026, 10, 29, 23, 40)), "23:40");
+  });
+});

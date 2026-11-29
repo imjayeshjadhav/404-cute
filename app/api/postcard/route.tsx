@@ -64,18 +64,18 @@ const dataUri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`
 const GUIDE_URI = (() => {
   const feelers = Array.from({ length: 11 }, (_, i) => `<ellipse cx="110" cy="137.5" rx="3.8" ry="8.5" transform="rotate(${(i * 360) / 11} 110 148)" fill="#f7a1b5" stroke="#c21e46" stroke-width="1.3"/>`).join("");
   return dataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
-<ellipse cx="110" cy="206" rx="72" ry="9" fill="#3b271c" opacity="0.18"/>
+<ellipse cx="110" cy="206" rx="72" ry="9" fill="#592a35" opacity="0.18"/>
 <ellipse cx="110" cy="142" rx="72" ry="64" fill="#5a3e2e"/><ellipse cx="110" cy="170" rx="42" ry="30" fill="#77533f"/>
-<g transform="rotate(32 168 78)"><rect x="163" y="44" width="10" height="46" rx="2" fill="#f2d26a" stroke="#3b271c" stroke-width="2"/><rect x="163" y="44" width="10" height="8" rx="2" fill="#f7a1b5" stroke="#3b271c" stroke-width="2"/></g>
+<g transform="rotate(32 168 78)"><rect x="163" y="44" width="10" height="46" rx="2" fill="#f2d26a" stroke="#592a35" stroke-width="2"/><rect x="163" y="44" width="10" height="8" rx="2" fill="#f7a1b5" stroke="#592a35" stroke-width="2"/></g>
 <path d="M58 98 Q62 50 110 46 Q158 50 162 98 Z" fill="#2f4d8f" stroke="#1f3463" stroke-width="2.5"/>
 <path d="M58 92 Q110 80 162 92 L162 103 Q110 91 58 103 Z" fill="#c21e46"/>
 <path d="M112 100 Q152 98 178 112 Q146 118 112 108 Z" fill="#24406f" stroke="#1f3463" stroke-width="2"/>
-<rect x="99" y="58" width="22" height="15" rx="2" fill="#fff6d6" stroke="#1f3463" stroke-width="1.5"/><path d="M99.8 59 L110 66.5 L120.2 59" fill="none" stroke="#c21e46" stroke-width="1.6"/>
+<rect x="99" y="58" width="22" height="15" rx="2" fill="#fff1cb" stroke="#1f3463" stroke-width="1.5"/><path d="M99.8 59 L110 66.5 L120.2 59" fill="none" stroke="#c21e46" stroke-width="1.6"/>
 <ellipse cx="72" cy="146" rx="11" ry="6.5" fill="#f7a1b5" opacity="0.55"/><ellipse cx="148" cy="146" rx="11" ry="6.5" fill="#f7a1b5" opacity="0.55"/>
 <g fill="none" stroke="#1f1510" stroke-width="3" stroke-linecap="round"><path d="M81 124 Q88 115 95 124"/><path d="M125 124 Q132 115 139 124"/></g>
 <g fill="rgba(255,246,214,0.22)" stroke="#3c3633" stroke-width="3"><circle cx="88" cy="121" r="14"/><circle cx="132" cy="121" r="14"/><path d="M102 120 Q110 114 118 120" fill="none"/></g>
 ${feelers}<circle cx="110" cy="148" r="6.5" fill="#f48ba4" stroke="#c21e46" stroke-width="1.3"/>
-<path d="M102 165 Q110 172 118 165" fill="none" stroke="#3b271c" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M102 165 Q110 172 118 165" fill="none" stroke="#592a35" stroke-width="2.5" stroke-linecap="round"/>
 <ellipse cx="58" cy="176" rx="20" ry="14" fill="#f4b6a6" stroke="#b9776a" stroke-width="2"/><ellipse cx="162" cy="176" rx="20" ry="14" fill="#f4b6a6" stroke="#b9776a" stroke-width="2"/>
 </svg>`);
 })();
@@ -88,10 +88,10 @@ const today = () => new Date().toLocaleDateString("en-GB", { day: "numeric", mon
 function frame(children: ReactNode) {
   return (
     <div style={{ width: "100%", height: "100%", display: "flex", background: "#fbe7a1", padding: 34, fontFamily: "Atkinson" }}>
-      <div style={{ flex: 1, display: "flex", background: "#fff6d6", border: "3px solid #5a3e2e", borderRadius: 18, position: "relative", overflow: "hidden" }}>
+      <div style={{ flex: 1, display: "flex", background: "#fff1cb", border: "3px solid #5a3e2e", borderRadius: 18, position: "relative", overflow: "hidden" }}>
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 14, display: "flex" }}>
           {Array.from({ length: 44 }).map((_, i) => (
-            <div key={i} style={{ flex: 1, background: i % 4 === 0 ? "#c21e46" : i % 4 === 2 ? "#2f4d8f" : "#fff6d6" }} />
+            <div key={i} style={{ flex: 1, background: i % 4 === 0 ? "#c21e46" : i % 4 === 2 ? "#2f4d8f" : "#fff1cb" }} />
           ))}
         </div>
         {children}
@@ -102,8 +102,8 @@ function frame(children: ReactNode) {
 
 function stamp(top: number, right: number) {
   return (
-    <div style={{ position: "absolute", top, right, width: 140, height: 176, background: "#fff6d6", display: "flex", padding: 10, transform: "rotate(5deg)", boxShadow: "0 4px 0 rgba(90,62,46,0.35), 0 0 0 2px #e8d9a8" }}>
-      <div style={{ flex: 1, background: "#c21e46", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#fff6d6" }}>
+    <div style={{ position: "absolute", top, right, width: 140, height: 176, background: "#fff1cb", display: "flex", padding: 10, transform: "rotate(5deg)", boxShadow: "0 4px 0 rgba(90,62,46,0.35), 0 0 0 2px #e8d9a8" }}>
+      <div style={{ flex: 1, background: "#c21e46", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#fff1cb" }}>
         <div style={{ fontFamily: "Young Serif", fontSize: 62, lineHeight: 1 }}>404</div>
         <div style={{ fontSize: 15, marginTop: 6 }}>Gali No. 404</div>
       </div>
@@ -119,7 +119,7 @@ function letterCard(req: Extract<PostcardRequest, { kind: "letter" }>, fallback:
     <>
       <div style={{ display: "flex", flexDirection: "column", width: 570, padding: "58px 44px 36px", borderRight: "2px dashed #b9a57a", position: "relative" }}>
         <div style={{ fontFamily: "Gochi", fontSize: 32, color: "#c21e46" }}>Namaste from Chhota Dak Ghar</div>
-        <div style={{ fontFamily: "Young Serif", fontSize: 52, color: "#3b271c", lineHeight: 1.08, marginTop: 10 }}>I helped a lost letter find its way home.</div>
+        <div style={{ fontFamily: "Young Serif", fontSize: 52, color: "#592a35", lineHeight: 1.08, marginTop: 10 }}>I helped a lost letter find its way home.</div>
         <div style={{ fontSize: 24, color: "#3c3633", marginTop: 22, lineHeight: 1.4, maxWidth: 330 }}>
           {`Delivered to ${dest.label}, with thanks from Jayesh the mole, night-shift dakiya.`}
         </div>
@@ -153,7 +153,7 @@ function mohallaCard(req: Extract<PostcardRequest, { kind: "mohalla" }>, fallbac
     <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "52px 48px 30px", position: "relative" }}>
       {stamp(40, 44)}
       <div style={{ fontFamily: "Gochi", fontSize: 30, color: "#c21e46" }}>Chhota Dak Ghar, Gali No. 404</div>
-      <div style={{ fontFamily: "Young Serif", fontSize: 54, color: "#3b271c", lineHeight: 1.05, marginTop: 4, maxWidth: 800 }}>My mohalla of lost addresses</div>
+      <div style={{ fontFamily: "Young Serif", fontSize: 54, color: "#592a35", lineHeight: 1.05, marginTop: 4, maxWidth: 800 }}>My mohalla of lost addresses</div>
       <div style={{ fontSize: 22, color: "#3c3633", marginTop: 8 }}>{`${req.addresses.length} ${req.addresses.length === 1 ? "house" : "houses"}, every one a page that moved.`}</div>
       <div style={{ display: "flex", flexWrap: "wrap", marginTop: 20 }}>
         {shown.map((a, i) => (

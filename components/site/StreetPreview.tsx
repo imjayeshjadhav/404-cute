@@ -56,6 +56,7 @@ export function StreetPreview() {
         <div className="flex min-h-12 flex-1 items-center rounded-xl border-2 border-soil-deep bg-cream px-3 focus-within:outline-3 focus-within:outline-solid focus-within:outline-offset-3 focus-within:outline-airmail">
           <input
             id={`${id}-addr`}
+            data-target="street-preview"
             value={value}
             onChange={(e) => setValue(e.target.value)}
             maxLength={120}

@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import { EXPRESS_FEE, MAX_QTY, MAX_TOLAS, RATES, formatAnnas, quote } from "@/lib/data/rates";
+import { completeTask } from "@/lib/journey";
+import { useStory } from "@/lib/hooks";
+import { CLUE_TEXT, isDone } from "@/lib/journey-model";
+import { Says } from "@/components/story/Says";
 
 /** The brass balance: the left pan holds your parcel and sinks as it gets heavier. */
 function Balance({ tolas, ok }: { tolas: number; ok: boolean }) {
@@ -19,7 +23,7 @@ function Balance({ tolas, ok }: { tolas: number; ok: boolean }) {
         <g style={{ transform: `rotate(${-angle}deg)`, transformOrigin: "44px 56px", transition: "transform 600ms cubic-bezier(0.34,1.56,0.64,1)" }}>
           <path d="M44 56L12 130M44 56L76 130" stroke="#6d6461" strokeWidth="2" />
           <path d="M6 130Q44 176 82 130Z" fill="#d9a441" stroke="#3b271c" strokeWidth="3" />
-          {tolas > 0 && <rect x="26" y="102" width="36" height="28" rx="3" fill="#fff6d6" stroke="#c21e46" strokeWidth="3" />}
+          {tolas > 0 && <rect x="26" y="102" width="36" height="28" rx="3" fill="#fff1cb" stroke="#c21e46" strokeWidth="3" />}
           {tolas > 0 && <path d="M26 102L44 118L62 102" fill="none" stroke="#c21e46" strokeWidth="2.5" />}
           {tolas > 8 && <rect x="14" y="116" width="26" height="14" rx="2" fill="#f7a1b5" stroke="#3b271c" strokeWidth="2" />}
         </g>
@@ -28,7 +32,7 @@ function Balance({ tolas, ok }: { tolas: number; ok: boolean }) {
           <path d="M276 56L244 130M276 56L308 130" stroke="#6d6461" strokeWidth="2" />
           <path d="M238 130Q276 176 314 130Z" fill="#d9a441" stroke="#3b271c" strokeWidth="3" />
           <rect x="258" y="108" width="36" height="22" rx="3" fill="#5a3e2e" stroke="#3b271c" strokeWidth="2" />
-          <text x="276" y="124" textAnchor="middle" fontSize="12" fill="#fff6d6" fontWeight="700">
+          <text x="276" y="124" textAnchor="middle" fontSize="12" fill="#fff1cb" fontWeight="700">
             {MAX_TOLAS}
           </text>
         </g>
@@ -43,7 +47,11 @@ function Balance({ tolas, ok }: { tolas: number; ok: boolean }) {
  * the weight limit, the express fee, and items the post office refuses.
  */
 export function RateScale() {
-  const [qty, setQty] = useState<Record<string, number>>({});
+  // The greenhouse letter is already on the balance: a letter to a page that moved (free, always).
+  const [qty, setQty] = useState<Record<string, number>>({ "moved-letter": 1 });
+  const [refusal, setRefusal] = useState("");
+  const story = useStory();
+  const paid = isDone(story, "paid");
   const [express, setExpress] = useState(false);
   const lines = Object.entries(qty).map(([id, n]) => ({ id, qty: n }));
   const q = quote(lines, express);
@@ -54,7 +62,7 @@ export function RateScale() {
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start">
       <section aria-labelledby="balance-title">
-        <h2 id="balance-title" className="text-3xl text-soil-deep">
+        <h2 id="balance-title" className="text-3xl text-wine">
           The balance
         </h2>
         <p className="mt-1 text-pencil">Add things to the left pan. The right pan holds the limit: {MAX_TOLAS} tolas to a parcel.</p>
@@ -67,7 +75,7 @@ export function RateScale() {
       </section>
 
       <section aria-labelledby="board-title">
-        <h2 id="board-title" className="text-3xl text-soil-deep">
+        <h2 id="board-title" className="text-3xl text-wine">
           The price board
         </h2>
         <ul className="wood mt-4 divide-y divide-cream/20 rounded-2xl px-4 py-2 text-cream">
@@ -124,7 +132,7 @@ export function RateScale() {
               )}
             </ul>
           )}
-          <p className="mt-3 text-2xl font-bold text-soil-deep">Total: {q.lines.length === 0 ? "nothing yet" : formatAnnas(q.annas)}</p>
+          <p className="mt-3 text-2xl font-bold text-wine">Total: {q.lines.length === 0 ? "nothing yet" : formatAnnas(q.annas)}</p>
           {q.problems.length > 0 && (
             <div className="mt-3" role="alert">
               <ul className="space-y-1 font-bold text-ink-deep">
@@ -133,6 +141,44 @@ export function RateScale() {
                 ))}
               </ul>
             </div>
+          )}
+        </div>
+
+        {/* The story's third clue: Veena stamps the greenhouse letter, and the PIN is on the chit. */}
+        <div className="mt-4" aria-live="polite" data-postage>
+          {paid ? (
+            <div className="chit" data-chit>
+              <p className="font-hand text-xl text-ink">Postage chit, stamped by Veena</p>
+              <p>
+                Paid: <strong>{story.postage ? formatAnnas(story.postage) : "free (a letter to a page that moved)"}</strong>
+              </p>
+              <p>
+                For: the Old Greenhouse, <strong className="font-hand text-xl text-wine">{CLUE_TEXT.pin}</strong>
+              </p>
+            </div>
+          ) : (
+            <>
+              <button
+                type="button"
+                id="pay-postage"
+                className="btn btn-ink"
+                onClick={() => {
+                  if (q.lines.length === 0) setRefusal("Put the letter on the balance first. Use the + by “Letter to a page that moved”.");
+                  else if (!q.ok) setRefusal(`I can't stamp that. ${q.problems[0]}`);
+                  else {
+                    setRefusal("");
+                    completeTask("paid", { postage: q.annas });
+                  }
+                }}
+              >
+                Stamp it paid
+              </button>
+              {refusal && (
+                <Says who="veena" className="mt-3">
+                  {refusal}
+                </Says>
+              )}
+            </>
           )}
         </div>
       </section>

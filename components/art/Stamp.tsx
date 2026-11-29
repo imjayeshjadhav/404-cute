@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 export type StampMotif = "envelope" | "lamp" | "mole" | "key" | "seed" | "acorn" | "door";
 
 function Motif({ motif }: { motif: StampMotif }) {
-  const ink = "#fff6d6";
+  const ink = "#fff1cb";
   switch (motif) {
     case "envelope":
       return (
@@ -106,12 +106,12 @@ export function Stamp({
      <span className="stamp" style={{ ["--r" as string]: `${r}px`, ["--paper" as string]: paper }}>
       <span className="stamp-face block" style={{ width, background: colour }}>
         <svg viewBox="0 0 100 120" className="block h-auto w-full" aria-hidden="true" focusable="false">
-          <rect x="6" y="6" width="88" height="108" rx="3" fill="none" stroke="#fff6d6" strokeOpacity="0.45" strokeWidth="1.5" />
+          <rect x="6" y="6" width="88" height="108" rx="3" fill="none" stroke="#fff1cb" strokeOpacity="0.45" strokeWidth="1.5" />
           <Motif motif={motif} />
-          <text x="88" y="108" textAnchor="end" fontFamily="var(--font-display)" fontSize="20" fill="#fff6d6">
+          <text x="88" y="108" textAnchor="end" fontFamily="var(--font-display)" fontSize="20" fill="#fff1cb">
             {value}
           </text>
-          <text x="50" y="19" textAnchor="middle" fontFamily="var(--font-body)" fontWeight="700" fontSize="8" letterSpacing="0.6" fill="#fff6d6" opacity="0.9">
+          <text x="50" y="19" textAnchor="middle" fontFamily="var(--font-body)" fontWeight="700" fontSize="8" letterSpacing="0.6" fill="#fff1cb" opacity="0.9">
             Underburrow
           </text>
         </svg>

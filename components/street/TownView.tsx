@@ -7,9 +7,10 @@ import { clearTown } from "@/lib/town";
 import { MAX_TOWN_ADDRESSES } from "@/lib/postcard";
 import { specForAddress } from "@/lib/street/house";
 import type { TownEntry } from "@/lib/town-model";
+import { shortDate } from "@/lib/format";
 import { SpecHouse } from "./HouseSvg";
 
-const dateFormat = (t: number) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const dateFormat = shortDate;
 
 export function townPostcardHref(entries: TownEntry[]): string {
   const params = new URLSearchParams();
@@ -24,7 +25,7 @@ export function TownTeaser({ entries }: { entries: TownEntry[] }) {
     <section aria-labelledby="mohalla-teaser" className="paper mt-6 rounded-2xl p-5 sm:p-6" data-mohalla-teaser>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h3 id="mohalla-teaser" className="text-2xl text-soil-deep sm:text-3xl">
+          <h3 id="mohalla-teaser" className="text-2xl text-wine sm:text-3xl">
             Your mohalla, under the lamps
           </h3>
           <p className="mt-1 max-w-xl text-pencil">
@@ -62,7 +63,7 @@ export function TownView({ entries }: { entries: TownEntry[] }) {
   if (entries.length === 0) {
     return (
       <div className="paper rounded-2xl p-6 sm:p-8" data-mohalla-empty>
-        <h2 className="text-2xl text-soil-deep sm:text-3xl">The register is empty</h2>
+        <h2 className="text-2xl text-wine sm:text-3xl">The register is empty</h2>
         <p className="mt-2 max-w-xl">
           Nobody has lost an address yet, so there are no houses. Tanuja keeps the pencil sharpened. Lose one on purpose and its house will appear here.
         </p>
@@ -76,7 +77,7 @@ export function TownView({ entries }: { entries: TownEntry[] }) {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl text-soil-deep sm:text-3xl">
+        <h2 className="text-2xl text-wine sm:text-3xl">
           {entries.length} {entries.length === 1 ? "house" : "houses"} in your mohalla
         </h2>
         <div className="flex flex-wrap gap-3">
@@ -135,7 +136,7 @@ export function TownView({ entries }: { entries: TownEntry[] }) {
         {current ? (
           <div className="paper max-w-2xl rounded-2xl p-5">
             <p className="font-hand text-xl text-ink">Lost on {dateFormat(current.t)}</p>
-            <p className="mt-1 break-all font-[family-name:var(--font-display)] text-2xl text-soil-deep">{current.a}</p>
+            <p className="mt-1 break-all font-[family-name:var(--font-display)] text-2xl text-wine">{current.a}</p>
             <p className="mt-2">
               {current.to
                 ? `You handed that letter to ${SECTION_BY_ID[current.to].label}.`

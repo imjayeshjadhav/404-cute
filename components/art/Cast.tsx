@@ -44,22 +44,22 @@ function Hedgehog({ asleep }: { asleep: boolean }) {
     const y2 = 138 + Math.sin(a) * 84;
     const mx = 110 + Math.cos(a + 0.09) * 70;
     const my = 138 + Math.sin(a + 0.09) * 66;
-    return <path key={i} d={`M${x1} ${y1} L${x2} ${y2} L${mx} ${my} Z`} fill="#5a3e2e" stroke="#3b271c" strokeWidth="1.5" strokeLinejoin="round" />;
+    return <path key={i} d={`M${x1} ${y1} L${x2} ${y2} L${mx} ${my} Z`} fill="#5a3e2e" stroke="#592a35" strokeWidth="1.5" strokeLinejoin="round" />;
   });
   return (
     <>
-      <ellipse cx="110" cy="206" rx="70" ry="9" fill="#3b271c" opacity="0.18" />
+      <ellipse cx="110" cy="206" rx="70" ry="9" fill="#592a35" opacity="0.18" />
       {spikes}
       <ellipse cx="110" cy="146" rx="66" ry="58" fill="#77533f" />
       <ellipse cx="110" cy="160" rx="46" ry="40" fill="#f4d9b8" />
       <path d="M72 140 Q110 100 148 140 Q130 128 110 128 Q90 128 72 140Z" fill="#f4d9b8" />
-      <ellipse cx="110" cy="152" rx="9" ry="7" fill="#3b271c" />
+      <ellipse cx="110" cy="152" rx="9" ry="7" fill="#592a35" />
       <ellipse cx="76" cy="160" rx="10" ry="6" fill="#f7a1b5" opacity="0.6" />
       <ellipse cx="144" cy="160" rx="10" ry="6" fill="#f7a1b5" opacity="0.6" />
       {eyes(asleep, 92, 128, 138)}
-      <path d="M100 166 Q110 174 120 166" fill="none" stroke="#3b271c" strokeWidth="2.5" strokeLinecap="round" />
-      <circle cx="68" cy="116" r="9" fill="#f4d9b8" stroke="#3b271c" strokeWidth="2" />
-      <circle cx="152" cy="116" r="9" fill="#f4d9b8" stroke="#3b271c" strokeWidth="2" />
+      <path d="M100 166 Q110 174 120 166" fill="none" stroke="#592a35" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="68" cy="116" r="9" fill="#f4d9b8" stroke="#592a35" strokeWidth="2" />
+      <circle cx="152" cy="116" r="9" fill="#f4d9b8" stroke="#592a35" strokeWidth="2" />
       <g stroke="#b9776a" strokeWidth="2">
         <ellipse cx="74" cy="188" rx="16" ry="11" fill="#f4b6a6" />
         <ellipse cx="146" cy="188" rx="16" ry="11" fill="#f4b6a6" />
@@ -72,18 +72,18 @@ function Hedgehog({ asleep }: { asleep: boolean }) {
 function Shrew({ asleep }: { asleep: boolean }) {
   return (
     <>
-      <ellipse cx="110" cy="206" rx="64" ry="9" fill="#3b271c" opacity="0.18" />
-      <path d="M52 168 Q40 120 78 92 Q110 74 142 92 Q180 120 168 168 Q110 206 52 168Z" fill="#8a7a72" stroke="#3b271c" strokeWidth="2.5" />
+      <ellipse cx="110" cy="206" rx="64" ry="9" fill="#592a35" opacity="0.18" />
+      <path d="M52 168 Q40 120 78 92 Q110 74 142 92 Q180 120 168 168 Q110 206 52 168Z" fill="#8a7a72" stroke="#592a35" strokeWidth="2.5" />
       <path d="M92 120 L110 178 L128 120 Q110 100 92 120Z" fill="#e8d9cc" />
       <path d="M96 128 L110 188 L124 128Z" fill="#fbe7a1" opacity="0" />
-      <path d="M104 132 L110 160 L116 132Z" fill="#8a7a72" stroke="#3b271c" strokeWidth="2" strokeLinejoin="round" />
-      <circle cx="110" cy="163" r="5" fill="#3b271c" />
-      <ellipse cx="74" cy="102" rx="14" ry="18" fill="#8a7a72" stroke="#3b271c" strokeWidth="2.5" transform="rotate(-18 74 102)" />
-      <ellipse cx="146" cy="102" rx="14" ry="18" fill="#8a7a72" stroke="#3b271c" strokeWidth="2.5" transform="rotate(18 146 102)" />
+      <path d="M104 132 L110 160 L116 132Z" fill="#8a7a72" stroke="#592a35" strokeWidth="2" strokeLinejoin="round" />
+      <circle cx="110" cy="163" r="5" fill="#592a35" />
+      <ellipse cx="74" cy="102" rx="14" ry="18" fill="#8a7a72" stroke="#592a35" strokeWidth="2.5" transform="rotate(-18 74 102)" />
+      <ellipse cx="146" cy="102" rx="14" ry="18" fill="#8a7a72" stroke="#592a35" strokeWidth="2.5" transform="rotate(18 146 102)" />
       <ellipse cx="74" cy="104" rx="7" ry="10" fill="#f7a1b5" transform="rotate(-18 74 104)" />
       <ellipse cx="146" cy="104" rx="7" ry="10" fill="#f7a1b5" transform="rotate(18 146 104)" />
       {eyes(asleep, 92, 128, 128, 3)}
-      <g stroke="#3b271c" strokeWidth="1.6" strokeLinecap="round">
+      <g stroke="#592a35" strokeWidth="1.6" strokeLinecap="round">
         <path d="M100 160 L70 154 M100 164 L68 168 M120 160 L150 154 M120 164 L152 168" />
       </g>
       <g stroke="#b9776a" strokeWidth="2">
@@ -91,8 +91,8 @@ function Shrew({ asleep }: { asleep: boolean }) {
         <ellipse cx="148" cy="186" rx="15" ry="10" fill="#f4b6a6" />
       </g>
       <g transform="rotate(-20 158 70)">
-        <rect x="153" y="38" width="9" height="42" rx="2" fill="#f2d26a" stroke="#3b271c" strokeWidth="2" />
-        <path d="M153 80 L157.5 90 L162 80Z" fill="#fbe7a1" stroke="#3b271c" strokeWidth="1.5" strokeLinejoin="round" />
+        <rect x="153" y="38" width="9" height="42" rx="2" fill="#f2d26a" stroke="#592a35" strokeWidth="2" />
+        <path d="M153 80 L157.5 90 L162 80Z" fill="#fbe7a1" stroke="#592a35" strokeWidth="1.5" strokeLinejoin="round" />
       </g>
     </>
   );
@@ -101,7 +101,7 @@ function Shrew({ asleep }: { asleep: boolean }) {
 function Toad({ asleep }: { asleep: boolean }) {
   return (
     <>
-      <ellipse cx="110" cy="206" rx="78" ry="9" fill="#3b271c" opacity="0.18" />
+      <ellipse cx="110" cy="206" rx="78" ry="9" fill="#592a35" opacity="0.18" />
       <ellipse cx="110" cy="146" rx="78" ry="56" fill="#6b8e4e" stroke="#2f4a2a" strokeWidth="2.5" />
       <ellipse cx="110" cy="164" rx="52" ry="34" fill="#d8dca4" />
       <circle cx="74" cy="92" r="22" fill="#6b8e4e" stroke="#2f4a2a" strokeWidth="2.5" />
@@ -113,8 +113,8 @@ function Toad({ asleep }: { asleep: boolean }) {
         </g>
       ) : (
         <>
-          <circle cx="74" cy="92" r="13" fill="#fff6d6" stroke="#1f1510" strokeWidth="2" />
-          <circle cx="146" cy="92" r="13" fill="#fff6d6" stroke="#1f1510" strokeWidth="2" />
+          <circle cx="74" cy="92" r="13" fill="#fff1cb" stroke="#1f1510" strokeWidth="2" />
+          <circle cx="146" cy="92" r="13" fill="#fff1cb" stroke="#1f1510" strokeWidth="2" />
           <ellipse cx="74" cy="92" rx="3" ry="9" fill="#1f1510" />
           <ellipse cx="146" cy="92" rx="3" ry="9" fill="#1f1510" />
         </>

@@ -11,7 +11,7 @@ import type { StreetPlan } from "@/lib/street/plan";
 export function StreetDirectory({ plan }: { plan: StreetPlan }) {
   return (
     <section aria-labelledby="directory-title" className="paper rounded-2xl p-5 sm:p-7" data-directory>
-      <h2 id="directory-title" className="text-2xl text-soil-deep sm:text-3xl">
+      <h2 id="directory-title" className="text-2xl text-wine sm:text-3xl">
         The gali, as a directory
       </h2>
       <p className="mt-1 max-w-2xl text-pencil">

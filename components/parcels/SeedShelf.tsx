@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GROWTH_NAMES, PACKETS, PACKET_BY_ID, growthStage, type Growth, type Packet } from "@/lib/data/parcels";
 import { formatAnnas } from "@/lib/data/rates";
 import { GARDEN_KEY, PLANTER_SIZE, plant, serializeGarden } from "@/lib/garden";
-import { useGarden, useNow } from "@/lib/hooks";
+import { useGarden, useGardenClock } from "@/lib/hooks";
 import { removeKey, writeKey } from "@/lib/store";
+import { completeTask } from "@/lib/journey";
 
 const STEM = "#256b3e";
 
@@ -74,11 +75,18 @@ function PacketButton({ packet, selected, onPick }: { packet: Packet; selected: 
  */
 export function SeedShelf() {
   const garden = useGarden();
-  const now = useNow();
+  const now = useGardenClock(garden);
   const [pickedId, setPickedId] = useState(PACKETS[0].id);
   const [message, setMessage] = useState("");
   const picked = PACKET_BY_ID[pickedId];
   const full = garden.length >= PLANTER_SIZE;
+
+  // The story's second clue: once the Old greenhouse tomato sprouts, its label says where it grew up.
+  const tomato = garden.find((p) => p.p === "greenhouse-tomato");
+  const tomatoUp = Boolean(tomato && now > 0 && growthStage(now - tomato.t) >= 1);
+  useEffect(() => {
+    if (tomatoUp) completeTask("planted");
+  }, [tomatoUp]);
 
   const doPlant = () => {
     const result = plant(garden, picked.id, Date.now());
@@ -93,7 +101,7 @@ export function SeedShelf() {
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
       <section aria-labelledby="shelf-title">
-        <h2 id="shelf-title" className="text-3xl text-soil-deep">
+        <h2 id="shelf-title" className="text-3xl text-wine">
           The shelf
         </h2>
         <p className="mt-1 text-pencil">Six packets. Pick one to read its label.</p>
@@ -109,7 +117,7 @@ export function SeedShelf() {
 
         <div className="paper mt-5 rounded-2xl p-5" aria-live="polite">
           <p className="font-hand text-xl text-ink">{picked.sow}</p>
-          <h3 className="text-2xl text-soil-deep">{picked.name}</h3>
+          <h3 className="text-2xl text-wine">{picked.name}</h3>
           <p className="mt-1">{picked.note}</p>
           <p className="mt-2 font-bold">{formatAnnas(picked.price)} a packet</p>
           <button type="button" className="btn btn-ink mt-4" onClick={doPlant} disabled={full}>
@@ -120,7 +128,7 @@ export function SeedShelf() {
       </section>
 
       <section aria-labelledby="planter-title">
-        <h2 id="planter-title" className="text-3xl text-soil-deep">
+        <h2 id="planter-title" className="text-3xl text-wine">
           The planter
         </h2>
         <p className="mt-1 text-pencil">Four plots. Plants grow in real time, a sprout in six seconds and a bloom in forty.</p>
@@ -149,6 +157,11 @@ export function SeedShelf() {
                 return (
                   <li key={`${p.p}-${p.t}-${i}`}>
                     <span className="font-bold">{pk.name}:</span> {GROWTH_NAMES[stage]}
+                    {p.p === "greenhouse-tomato" && stage >= 1 && (
+                      <span className="font-hand block text-lg text-ink" data-tomato-label>
+                        Label: &ldquo;grown at: the planter, Seeds &amp; Parcels&rdquo;
+                      </span>
+                    )}
                   </li>
                 );
               })}
