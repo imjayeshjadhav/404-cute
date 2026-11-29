@@ -5,6 +5,11 @@ import type { NextConfig } from "next";
 // (never a streamed 200).
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The event's rule is that a missing URL answers 404, never a redirect. By default
+  // Next.js turns "/ghost/" into a 308 redirect to "/ghost" first, so a strict
+  // `curl -I` on a trailing-slash URL would not see a 404. This serves both forms
+  // directly; real pages like "/parcels/" still return 200.
+  skipTrailingSlashRedirect: true,
   // The postcard route reads its font files from disk; make sure they ship with it.
   outputFileTracingIncludes: {
     "/api/postcard": ["./app/api/postcard/fonts/**/*"],

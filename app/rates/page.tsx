@@ -56,3 +56,7 @@ export default function RatesPage() {
     </main>
   );
 }
+
+// Real pages are prerendered. (The 404 page reads request headers, which would otherwise
+// make every page render per request.)
+export const dynamic = "force-static";

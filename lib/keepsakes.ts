@@ -26,6 +26,7 @@ export const STAMPS: StampInfo[] = [
 const VISITS_KEY = "underburrow.visits";
 const STAMPS_KEY = "underburrow.stamps";
 const SOUND_KEY = "underburrow.sound";
+const SESSION_KEY = "underburrow.session";
 const EVENT = "underburrow:stamps";
 
 function read(key: string): string | null {
@@ -44,9 +45,28 @@ function write(key: string, value: string) {
   }
 }
 
+function currentVisits(): number {
+  return Number.parseInt(read(VISITS_KEY) ?? "0", 10) || 0;
+}
+
+/**
+ * Counts one visit per browsing session (tab), not per page load. Reloading
+ * the page, or typing a second invented address in the same tab, is the same
+ * visit; opening the site again in a fresh tab is a new one.
+ */
 export function recordVisit(): number {
-  const visits = (Number.parseInt(read(VISITS_KEY) ?? "0", 10) || 0) + 1;
+  try {
+    if (window.sessionStorage.getItem(SESSION_KEY)) return Math.max(1, currentVisits());
+  } catch {
+    /* sessionStorage blocked: fall through and count as a visit */
+  }
+  const visits = currentVisits() + 1;
   write(VISITS_KEY, String(visits));
+  try {
+    window.sessionStorage.setItem(SESSION_KEY, "1");
+  } catch {
+    /* ignore */
+  }
   return visits;
 }
 

@@ -29,7 +29,9 @@ import { awardStamp, getSoundPref, recordVisit, setSoundPref, STAMPS, type Stamp
 import { playBell, playRattle, playRustle, playThunk } from "@/lib/sound";
 import { Marlo, type MarloMood } from "@/components/art/Marlo";
 import { Stamp } from "@/components/art/Stamp";
+import { BurrowMap } from "@/components/art/BurrowMap";
 import { PencilCircle, Postmark } from "@/components/art/Postmark";
+import { describeRoute, routeToPage } from "@/lib/burrow";
 
 type Phase = "idle" | "holding" | "flying" | "sorted";
 
@@ -59,7 +61,14 @@ function scrollToIfNeeded(el: HTMLElement | null, smooth: boolean, force = false
  * The one delivery: pick up the lost letter (drag, tap or keyboard) and
  * post it into a pigeonhole. Every pigeonhole is a real page of the site.
  */
-export function SortingCounter({ address: initialAddress, hero }: { address: string; hero: ReactNode }) {
+export function SortingCounter({
+  address: initialAddress,
+  hero,
+}: {
+  address: string;
+  /** Server-rendered headline block, and the links that sit under it. */
+  hero: { top: ReactNode; actions: ReactNode };
+}) {
   const [address, setAddress] = useState(initialAddress);
   const [bagIndex, setBagIndex] = useState(0);
   const caseNo = caseNumber(address);
@@ -76,7 +85,7 @@ export function SortingCounter({ address: initialAddress, hero }: { address: str
   const [attempts, setAttempts] = useState(0);
   const [lamp, setLamp] = useState(false);
   const [sound, setSound] = useState(false);
-  const [said, setSaid] = useState(() => greeting(1));
+  const [said, setSaid] = useState(() => greeting(1, sortLetter(initialAddress).confident));
   const [earned, setEarned] = useState<StampId | null>(null);
   const [dragging, setDragging] = useState(false);
   const [today, setToday] = useState("");
@@ -107,10 +116,10 @@ export function SortingCounter({ address: initialAddress, hero }: { address: str
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setVisits(v);
     setSound(pref);
-    setSaid(greeting(v));
+    setSaid(greeting(v, sortLetter(initialAddress).confident));
     setToday(date);
     if (stamp) setEarned(stamp);
-  }, []);
+  }, [initialAddress]);
 
   const sfx = useCallback((fn: () => void) => {
     if (soundRef.current) fn();
@@ -126,13 +135,13 @@ export function SortingCounter({ address: initialAddress, hero }: { address: str
 
   const pickUp = useCallback(() => {
     setPhase("holding");
-    setSaid(holdingLine());
+    setSaid(holdingLine(outcome.confident));
     sfx(playRustle);
     // On a phone the wall sits below the letter: bring it into view.
     if (window.matchMedia("(max-width: 1023px)").matches) {
       window.setTimeout(() => scrollToIfNeeded(wallRef.current, !reduce), 120);
     }
-  }, [sfx, reduce]);
+  }, [sfx, reduce, outcome.confident]);
 
   const putDown = useCallback(() => {
     setPhase("idle");
@@ -244,8 +253,18 @@ export function SortingCounter({ address: initialAddress, hero }: { address: str
     return null;
   };
 
+  // An address Marlo can't read: the letter is smudged and drawers say who they're for.
+  const unreadable = !outcome.confident;
+  const routeText = describeRoute(routeToPage(bestId));
+
   const mood: MarloMood =
-    phase === "sorted" ? "happy" : rattling ? "worried" : phase === "holding" || dragging || lamp ? "thinking" : "idle";
+    phase === "sorted"
+      ? "happy"
+      : rattling
+        ? "worried"
+        : phase === "holding" || dragging || lamp || (unreadable && phase === "idle")
+          ? "thinking"
+          : "idle";
 
   const dest = chosen ? SECTION_BY_ID[chosen] : null;
   const note = tenantNote(outcome, visits);
@@ -261,17 +280,29 @@ export function SortingCounter({ address: initialAddress, hero }: { address: str
             the first screen on a laptop: headline | Marlo, then letter | wall.
             On a phone it stacks in reading order.
           */}
-          <div className="grid items-start gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-            <div className="lg:col-start-1 lg:row-start-1">{hero}</div>
+          <div className="grid items-start gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-y-6">
+            {/*
+              On a phone the order is: explanation, Marlo, then the links, so the
+              character and her first line are on the first screen. On a laptop the
+              explanation and links stack in the left column.
+            */}
+            <div className="contents lg:col-start-1 lg:row-start-1 lg:block">
+              <div className="order-1 lg:order-none">{hero.top}</div>
+              <div className="order-3 lg:order-none lg:mt-6">{hero.actions}</div>
+            </div>
 
-            {/* ---------------- Marlo and her speech bubble ---------------- */}
-            <div className="relative lg:col-start-2 lg:row-start-1 lg:self-end">
-              {/* a freshly cancelled stamp, tossed on the counter */}
-              <div className="anim-drop delay-2 absolute -top-40 right-6 hidden [--settle:7deg] lg:block" aria-hidden="true">
-                <Stamp width={88} value="404" motif="door" colour="#c21e46" />
-              </div>
-              <div className="mt-14 flex items-end gap-2 sm:gap-4 lg:mt-0">
-                <div className="relative w-32 shrink-0 sm:w-44">
+            {/* ---------------- The burrow map, Marlo and her speech bubble ---------------- */}
+            <div className="relative order-2 lg:order-none lg:col-start-2 lg:row-start-1 lg:self-end">
+              <figure className="mb-3 ml-auto hidden max-w-[24rem] lg:block">
+                <div className="overflow-hidden rounded-xl border-2 border-soil-deep/60 shadow-[0_10px_20px_-12px_rgb(59_39_28/0.6)]">
+                  <BurrowMap to={bestId} />
+                </div>
+                <figcaption className="font-hand mt-1 text-lg leading-tight text-pencil">
+                  {unreadable ? "Unreadable, so the route goes via the front counter." : `Marlo's route: ${routeText}.`}
+                </figcaption>
+              </figure>
+              <div className="mt-12 flex items-end gap-2 sm:gap-4 lg:mt-12">
+                <div className="relative w-32 shrink-0 sm:w-44 lg:w-36">
                   <Lamp on={lamp} />
                   <m.div
                     initial={{ y: 60, opacity: 0 }}
@@ -299,16 +330,17 @@ export function SortingCounter({ address: initialAddress, hero }: { address: str
                       {said}
                     </m.p>
                   </AnimatePresence>
-                  {/* Screen readers hear every line Marlo says. */}
+                  {/* Screen readers hear every line Marlo says, and the lamp note itself. */}
                   <p className="sr-only" role="status" aria-live="polite">
                     {said}
+                    {lamp ? ` Note from the page that moved out: ${note.lines.join(" ")} ${note.signoff}.` : ""}
                   </p>
                 </div>
               </div>
             </div>
 
             {/* ---------------- The counter with the lost letter ---------------- */}
-            <div className="relative lg:col-start-1 lg:row-start-2">
+            <div className="relative order-4 lg:order-none lg:col-start-1 lg:row-start-2">
               <h2 id="counter-title" className="sr-only">
                 Help Marlo with one delivery
               </h2>
@@ -343,6 +375,7 @@ export function SortingCounter({ address: initialAddress, hero }: { address: str
                     tabIndex={sorted || phase === "flying" ? -1 : 0}
                     aria-disabled={sorted || phase === "flying"}
                     aria-pressed={phase === "holding"}
+                    aria-describedby={lamp ? "tenant-note" : undefined}
                     aria-label={
                       phase === "holding"
                         ? `Lost letter for ${outcome.address}, picked up. Choose a drawer, or press Enter to put it down.`
@@ -399,6 +432,7 @@ export function SortingCounter({ address: initialAddress, hero }: { address: str
                       address={outcome.address}
                       fromBag={fromBag}
                       sniffed={outcome.confident ? outcome.best.reason?.word : undefined}
+                      smudged={unreadable}
                       caseNo={caseNo}
                       flapOpen={phase === "holding" || lamp}
                       lamp={lamp}
@@ -437,10 +471,10 @@ export function SortingCounter({ address: initialAddress, hero }: { address: str
             </div>
 
             {/* ---------------- Pigeonhole wall ---------------- */}
-            <div ref={wallRef} className="wood relative rounded-[1.75rem] p-3 shadow-[0_24px_40px_-20px_rgb(59_39_28/0.7)] sm:p-5 lg:col-start-2 lg:row-start-2">
+            <div ref={wallRef} className="wood relative order-5 rounded-[1.75rem] p-3 shadow-[0_24px_40px_-20px_rgb(59_39_28/0.7)] sm:p-5 lg:order-none lg:col-start-2 lg:row-start-2">
               <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-3 text-cream">
                 <p className="font-hand text-xl sm:text-2xl">
-                  {phase === "holding" ? "Which drawer, then?" : "Drag it into a drawer"}
+                  {unreadable ? "Smudged! Which fits you?" : phase === "holding" ? "Which drawer, then?" : "Drag it into a drawer"}
                 </p>
                 <button type="button" className="btn btn-paper btn-small" aria-pressed={sound} onClick={toggleSound}>
                   <SpeakerIcon on={sound} />
@@ -485,7 +519,11 @@ export function SortingCounter({ address: initialAddress, hero }: { address: str
                         {/* label card */}
                         <span className="relative block rounded-md bg-cream px-2.5 py-2 shadow-[0_2px_0_rgb(0_0_0/0.25)]">
                           <span className="block font-bold leading-tight text-graphite">{s.label}</span>
-                          <span className="block text-[0.8rem] leading-tight text-pencil xl:hidden">{s.keeper}</span>
+                          {unreadable ? (
+                            <span className="block text-[0.8rem] leading-tight text-pencil first-letter:uppercase">{s.intent}</span>
+                          ) : (
+                            <span className="block text-[0.8rem] leading-tight text-pencil xl:hidden">{s.keeper}</span>
+                          )}
                           {isGuess && (
                             <PencilCircle className="pointer-events-none absolute -left-4 -top-3.5 h-[calc(100%+1.75rem)] w-[calc(100%+2rem)]" />
                           )}
@@ -523,7 +561,7 @@ export function SortingCounter({ address: initialAddress, hero }: { address: str
                 aria-label="Forwarding slip"
               >
                 <div className="airmail-edge h-2" aria-hidden="true" />
-                <div className="grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
+                <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center lg:gap-10">
                   <div>
                     <p className="font-hand text-xl text-ink">Forwarding slip, case {caseNo}</p>
                     <h3 className="mt-1 text-3xl text-soil-deep sm:text-4xl">Delivered to {dest.label}</h3>
@@ -546,14 +584,15 @@ export function SortingCounter({ address: initialAddress, hero }: { address: str
                       </a>
                     </div>
                   </div>
-                  <m.div
-                    initial={{ scale: 1.8, rotate: -20, opacity: 0 }}
-                    animate={{ scale: 1, rotate: -8, opacity: 1 }}
-                    transition={{ delay: 0.25, type: "spring", stiffness: 500, damping: 18 }}
-                    className="w-56 justify-self-center sm:w-64"
-                  >
-                    <Postmark middle={today || "TONIGHT"} bottom="FORWARDED" colour="#c21e46" />
-                  </m.div>
+                  {/* Directions home: the letter walks the tunnels to its drawer. */}
+                  <figure>
+                    <div className="overflow-hidden rounded-xl border-2 border-soil-deep/60 shadow-[0_10px_20px_-12px_rgb(59_39_28/0.6)]">
+                      <BurrowMap to={dest.id} travel interactive />
+                    </div>
+                    <figcaption className="font-hand mt-2 text-lg leading-tight text-pencil">
+                      Directions home: {describeRoute(routeToPage(dest.id))}.
+                    </figcaption>
+                  </figure>
                 </div>
               </m.div>
             )}
@@ -607,6 +646,7 @@ function Envelope({
   address,
   fromBag,
   sniffed,
+  smudged,
   caseNo,
   flapOpen,
   lamp,
@@ -616,6 +656,8 @@ function Envelope({
   address: string;
   fromBag: boolean;
   sniffed?: string;
+  /** Marlo can't read this address: show it rubbed out and coffee-ringed. */
+  smudged: boolean;
   caseNo: string;
   flapOpen: boolean;
   lamp: boolean;
@@ -659,11 +701,30 @@ function Envelope({
           </span>
         </div>
 
-        <div className="mt-6 sm:mt-8">
+        <div className="relative mt-6 sm:mt-8">
           <p className="text-sm text-pencil">To the page at</p>
-          <p className="anim-write delay-4 font-hand break-words text-[1.7rem] leading-[1.15] text-graphite sm:text-[2rem]">
+          <p
+            className={`anim-write delay-4 font-hand break-words text-[1.7rem] leading-[1.15] text-graphite sm:text-[2rem] ${
+              smudged ? "smudge" : ""
+            }`}
+          >
             <Sniffed address={address} word={sniffed} />
           </p>
+          {smudged && (
+            <>
+              <svg
+                viewBox="0 0 300 90"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-x-2 top-3 h-[calc(100%-0.5rem)] w-[calc(100%+1rem)]"
+              >
+                <ellipse cx="90" cy="46" rx="70" ry="30" fill="rgb(90 62 46 / 0.14)" />
+                <ellipse cx="210" cy="40" rx="55" ry="24" fill="rgb(194 30 70 / 0.09)" />
+                <circle cx="205" cy="46" r="36" fill="none" stroke="rgb(90 62 46 / 0.3)" strokeWidth="3.5" strokeDasharray="150 40" />
+              </svg>
+              <p className="font-hand relative text-lg text-ink">Smudged beyond reading</p>
+            </>
+          )}
           <svg viewBox="0 0 300 10" preserveAspectRatio="none" className="mt-1 h-2 w-full" aria-hidden="true">
             <path d="M2 6 C 60 2, 120 9, 180 5 S 270 3, 298 6" fill="none" stroke="#6d6461" strokeWidth="1.4" strokeLinecap="round" />
           </svg>

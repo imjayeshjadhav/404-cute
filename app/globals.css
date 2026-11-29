@@ -454,6 +454,35 @@ p {
   animation-play-state: paused;
 }
 
+/* An address too smudged to read: rubbed pencil with a bleed. Still legible to us. */
+.smudge {
+  color: rgb(60 54 51 / 0.85);
+  text-shadow:
+    1px 1px 2px rgb(60 54 51 / 0.5),
+    -2px 1px 5px rgb(194 30 70 / 0.28);
+  filter: blur(0.45px);
+}
+
+/* Burrow Map chambers are links when the map is interactive. */
+.map-chamber {
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 220ms var(--ease-spring);
+  outline: none;
+}
+.map-chamber:hover {
+  transform: scale(1.06);
+}
+.map-chamber:hover .chamber-shape {
+  stroke: var(--color-ink);
+  stroke-width: 5;
+}
+.map-chamber:focus-visible .chamber-shape {
+  stroke: var(--color-airmail);
+  stroke-width: 6;
+}
+
 /* Landing page drawers slide out on hover/focus. */
 .drawer {
   transition:

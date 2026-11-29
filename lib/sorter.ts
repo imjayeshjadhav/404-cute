@@ -75,6 +75,8 @@ export function cleanAddress(raw: string): string {
   // Drop control characters and collapse whitespace.
   path = path.replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim();
   if (!path.startsWith("/")) path = `/${path}`;
+  // "/ghost/" and "/ghost" are the same letter.
+  if (path.length > 1) path = path.replace(/\/+$/, "") || "/";
   if (path.length > 96) path = `${path.slice(0, 93)}...`;
   return path;
 }
