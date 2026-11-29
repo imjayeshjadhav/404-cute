@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <mask id="perf">
+      <rect width="64" height="64" fill="#fff"/>
+      <g fill="#000">
+        <circle cx="4" cy="0" r="3.2"/><circle cx="14" cy="0" r="3.2"/><circle cx="24" cy="0" r="3.2"/><circle cx="34" cy="0" r="3.2"/><circle cx="44" cy="0" r="3.2"/><circle cx="54" cy="0" r="3.2"/><circle cx="64" cy="0" r="3.2"/>
+        <circle cx="4" cy="64" r="3.2"/><circle cx="14" cy="64" r="3.2"/><circle cx="24" cy="64" r="3.2"/><circle cx="34" cy="64" r="3.2"/><circle cx="44" cy="64" r="3.2"/><circle cx="54" cy="64" r="3.2"/><circle cx="64" cy="64" r="3.2"/>
+        <circle cx="0" cy="10" r="3.2"/><circle cx="0" cy="20" r="3.2"/><circle cx="0" cy="30" r="3.2"/><circle cx="0" cy="40" r="3.2"/><circle cx="0" cy="50" r="3.2"/>
+        <circle cx="64" cy="10" r="3.2"/><circle cx="64" cy="20" r="3.2"/><circle cx="64" cy="30" r="3.2"/><circle cx="64" cy="40" r="3.2"/><circle cx="64" cy="50" r="3.2"/>
+      </g>
+    </mask>
+  </defs>
+  <rect width="64" height="64" fill="#fff6d6" mask="url(#perf)"/>
+  <rect x="7" y="7" width="50" height="50" rx="2" fill="#c21e46"/>
+  <g fill="#f7a1b5" stroke="#fff6d6" stroke-width="1">
+    <ellipse cx="32" cy="24" rx="3" ry="7"/>
+    <ellipse cx="32" cy="24" rx="3" ry="7" transform="rotate(45 32 31)"/>
+    <ellipse cx="32" cy="24" rx="3" ry="7" transform="rotate(90 32 31)"/>
+    <ellipse cx="32" cy="24" rx="3" ry="7" transform="rotate(135 32 31)"/>
+    <ellipse cx="32" cy="24" rx="3" ry="7" transform="rotate(180 32 31)"/>
+    <ellipse cx="32" cy="24" rx="3" ry="7" transform="rotate(225 32 31)"/>
+    <ellipse cx="32" cy="24" rx="3" ry="7" transform="rotate(270 32 31)"/>
+    <ellipse cx="32" cy="24" rx="3" ry="7" transform="rotate(315 32 31)"/>
+  </g>
+  <circle cx="32" cy="31" r="4.5" fill="#fff6d6"/>
+</svg>

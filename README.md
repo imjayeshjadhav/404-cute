@@ -1,0 +1,101 @@
+# Underburrow Post Office
+
+A tiny post office run by moles, built for the **haX.baby 404 Hackathon** (theme: *The Pocket Post Office*).
+
+Every address on this site that doesn't exist lands at **Marlo's dead letter desk**: a 404 page where a star-nosed mole hands you a letter for a page that moved out. You help with one delivery by posting the letter into a pigeonhole. Every pigeonhole is a real page on the site, so the delivery is also your way home.
+
+- **Broken URL to try:** `/letters/to-the-old-greenhouse` (or any address you make up)
+- **Status:** every unknown path, at any depth, returns a real **HTTP 404**
+
+## Run it
+
+Requires Node.js 20.9 or newer.
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+```
+
+Production build:
+
+```bash
+npm run build
+npm start          # http://localhost:3000
+```
+
+Check the 404 status from a terminal:
+
+```bash
+curl -I http://localhost:3000/letters/to-the-old-greenhouse   # HTTP/1.1 404 Not Found
+curl -I http://localhost:3000/a/b/c/d.html                     # HTTP/1.1 404 Not Found
+curl -I http://localhost:3000/parcels                          # HTTP/1.1 200 OK
+```
+
+## Deploy
+
+Built for **Vercel** with no extra configuration: import the repository and deploy. Unmatched routes are rendered by `app/not-found.tsx`, which Next.js serves with a 404 status on both direct requests and reloads.
+
+## What a visitor gets on the 404 page
+
+| Layer | What it does |
+| --- | --- |
+| **Plain explanation** (server-rendered, works without JavaScript) | Says what happened in human words, shows the address you asked for, and gives visible links to the most likely page and to Home. |
+| **Marlo's guess** | `lib/sorter.ts` reads the broken address and fuzzy-matches it against the real pages: spelling-tolerant edit distance, prefixes and keywords. For example, `greenhus` is matched to *Seeds & Parcels*. |
+| **The delivery** | Drag the letter into a pigeonhole, tap a pigeonhole, or use the keyboard (Tab to the letter, Enter to pick it up, Tab to a drawer, Enter to post it, Esc to put it down). The right drawer stamps the letter and unfolds a forwarding slip that links to that page. |
+| **Discovery** | *Hold it to the lamp* reveals a note from the page that used to live at the address. The note changes on your second and third visits. |
+| **Keepsakes** | Stamps are earned on the 404 page (first delivery, lamp reader, lost again, regular customer) and appear in the real `/stamps` album. They are stored in `localStorage` and never leave the browser. |
+| **Ask Marlo** | A search field backed by `GET /api/sort?q=`, using the same rules as the pigeonholes. |
+| **Postcard** | `GET /api/postcard?path=…&to=…` renders a shareable PNG postcard of your delivery (`next/og`). |
+| **Sound** | Off by default. When switched on, sounds are synthesised with Web Audio, so there are no audio files. |
+
+The "Go back" button only appears when you arrived from another page on this site. From a fresh tab, the Home link is always visible.
+
+## How the 404 works
+
+- There is **no catch-all route**, so every unknown URL falls through to `app/not-found.tsx` with status 404.
+- `proxy.ts` (the Next.js 16 name for middleware) copies the requested path into an `x-lost-path` request header. It never redirects or rewrites, so status codes are untouched. The 404 page reads that header on the server and renders a complete, helpful page before any JavaScript arrives.
+- `cacheComponents` is deliberately left off in `next.config.ts`, so the 404 page renders in one pass and is never streamed with a 200 status.
+- The interactive counter is code-split with `next/dynamic`, so other pages don't download it.
+
+## Project structure
+
+```
+app/
+  page.tsx                 Front counter (landing page)
+  not-found.tsx            The dead letter desk (404)
+  parcels/ stamps/ rates/ staff/ credits/   Real pages = real pigeonholes
+  api/sort/route.ts        Sorting API (JSON)
+  api/postcard/route.tsx   Postcard image (PNG)
+  globals.css              Design tokens, stamp perforations, motion, reduced motion
+components/
+  art/                     Hand-written SVG: Marlo, Stamp, Postmark, pencil marks
+  letter/                  SortingCounter, AskMarlo, BackButton
+  site/                    Header, footer, page intro, stamp album, tilt, try-an-address
+lib/
+  sections.ts              The single list of real pages
+  sorter.ts                Address reading + fuzzy matching
+  marlo.ts                 Everything Marlo says
+  keepsakes.ts             Visits and stamps (localStorage, fully guarded)
+  sound.ts                 Web Audio synth
+proxy.ts                   Passes the requested path to the 404 page
+```
+
+## Accessibility and performance
+
+- One `h1` per page, landmarks, a skip link, and a visible airmail-blue focus ring on everything.
+- The full delivery works with keyboard only; Marlo's lines are announced through a polite live region.
+- `prefers-reduced-motion` removes travel, springs and loops; the page stays fully usable.
+- Colours were checked against the butter-yellow paper: body text 10.9:1, strawberry ink 4.8:1, airmail blue 6.6:1.
+- No images, no audio files, no trackers. Fonts are self-hosted by `next/font`, and the paper texture is an inline SVG filter.
+
+## Tested
+
+The production build was tested with headless Edge (puppeteer-core):
+
+- 404 status on direct load and on reload, for flat and nested invented URLs; 200 for every real page and asset.
+- Delivery by click, by drag, by keyboard only (Tab, Enter, Esc) and by touch at 360px with reduced motion.
+- A wrong drawer nudges you; the right drawer delivers; the forwarding slip's link navigates to the real page.
+- The lamp note appears, and stamps are awarded and shown in the album.
+- No horizontal scroll at 360px on any page; no console errors other than the browser's own log of the expected 404 document.
+
+See [STORY.md](STORY.md) for the project story, credits and AI disclosure.
