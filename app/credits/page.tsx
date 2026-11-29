@@ -10,6 +10,7 @@ const CREDITS = [
   { what: "Young Serif", who: "Bartłomiej Różycki", licence: "SIL Open Font License 1.1", via: "Google Fonts (self-hosted by next/font)" },
   { what: "Atkinson Hyperlegible", who: "Braille Institute of America", licence: "SIL Open Font License 1.1", via: "Google Fonts (self-hosted by next/font)" },
   { what: "Gochi Hand", who: "Huerta Tipográfica", licence: "SIL Open Font License 1.1", via: "Google Fonts (self-hosted by next/font)" },
+  { what: "Font files for postcards (same three fonts, .woff)", who: "Fontsource", licence: "SIL Open Font License 1.1", via: "@fontsource packages, copied into the repository" },
   { what: "Next.js, React", who: "Vercel and Meta", licence: "MIT", via: "npm" },
   { what: "Motion", who: "Motion Division", licence: "MIT", via: "npm" },
   { what: "Tailwind CSS", who: "Tailwind Labs", licence: "MIT", via: "npm" },
