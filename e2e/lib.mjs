@@ -52,6 +52,12 @@ export async function open(browser, base, path, { width = 1440, height = 900, mo
     if (m.type() === "error" || m.type() === "warning") errors.push(m.text());
   });
   page.on("pageerror", (e) => errors.push(e.message));
+  // The 404 document itself is expected to be a 404; any other file that fails to load is a broken asset.
+  // (Prefetches of other missing pages, marked _rsc, are 404 by design.)
+  page.on("response", (r) => {
+    const type = r.request().resourceType();
+    if (r.status() >= 400 && type !== "document" && !r.url().includes("_rsc=") && !r.url().includes("/api/")) errors.push(`${r.status()} ${type} ${r.url()}`);
+  });
   await page.setViewport({ width, height, isMobile: mobile, hasTouch: mobile });
   if (reduce) await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   if (noJs) await page.setJavaScriptEnabled(false);

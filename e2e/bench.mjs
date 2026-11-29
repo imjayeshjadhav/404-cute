@@ -14,6 +14,7 @@ export async function bench(base) {
   // Status codes for odd and ordinary addresses.
   for (const [path, want] of [
     ["/", 200], ["/parcels", 200], ["/stamps", 200], ["/rates", 200], ["/staff", 200], ["/credits", 200],
+    ["/favicon.ico", 200], ["/icon.svg", 200],
     ["/parcels/", 200], ["/ghost/", 404], ["/deep/lost/page/", 404], ["/ghost?x=1", 404], ["/index.php", 404],
     [DEMO, 404], ["/zzqq", 404], ["/a/b/c/d.html", 404], ["/PARCELS", 404], ["/parcels/extra", 404],
     ["/api/nope", 404], ["/%zz", 404], ["/<script>alert(1)</script>", 404], ["/wp-admin", 404],
@@ -21,6 +22,18 @@ export async function bench(base) {
   ]) {
     const res = await fetch(base + encodeURI(path).replace("%25zz", "%zz"), { redirect: "manual" });
     check(`HTTP ${want} for ${path.slice(0, 40)}`, res.status === want, String(res.status));
+  }
+
+  // Every stylesheet and script a nested 404 page asks for must load (root-relative assets).
+  {
+    const html = await (await fetch(base + "/deep/nested/missing-route")).text();
+    const assets = [...new Set([...html.matchAll(/(?:href|src)="(\/_next\/static\/[^"]+\.(?:css|js))"/g)].map((m) => m[1]))];
+    const bad = [];
+    for (const a of assets) {
+      const r = await fetch(base + a);
+      if (r.status !== 200) bad.push(`${a} ${r.status}`);
+    }
+    check(`All ${assets.length} CSS and JS files on a nested 404 load with 200`, assets.length > 0 && bad.length === 0, bad.join(", "));
   }
   for (const p of ["/", "/parcels", "/stamps", "/rates", "/staff", "/credits"]) {
     const cacheControl = (await fetch(base + p)).headers.get("cache-control") ?? "";
