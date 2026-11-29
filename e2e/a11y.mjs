@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { launch, open, reporter, sleep } from "./lib.mjs";
+import { houseButton, launch, open, reporter, seedMohalla, sleep } from "./lib.mjs";
 
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
@@ -12,7 +12,9 @@ async function scan(page) {
   );
 }
 
-/** axe-core on every page and every state of the 404 page, plus a throttled-network load. */
+const DEMO = "/letters/to-the-old-greenhouse";
+
+/** axe-core on every page and every state of the gali, plus a throttled-network load. */
 export async function a11y(base) {
   const { check, results } = reporter("a11y");
   const browser = await launch();
@@ -21,30 +23,46 @@ export async function a11y(base) {
     check(
       `axe: ${label}`,
       r.violations.length === 0,
-      r.violations.length ? r.violations.map((v) => `${v.id} x${v.nodes.length}`).join(", ") : `${r.passes.length} rules passed`,
+      r.violations.length
+        ? r.violations.map((v) => `${v.id} x${v.nodes.length} [${v.nodes[0].target.join(" ").slice(0, 60)}]`).join("; ")
+        : `${r.passes.length} rules passed`,
     );
 
   {
-    const { page } = await open(browser, base, "/letters/to-the-old-greenhouse");
-    report("404 idle", await scan(page));
-    await page.click("button[data-lamp-toggle]");
-    await sleep(1100);
-    report("404 with the lamp note", await scan(page));
-    await page.click("button[data-lamp-toggle]");
-    await sleep(500);
-    await page.click('[data-drawer="parcels"]');
-    await sleep(3200);
-    report("404 delivered, with the Burrow Map", await scan(page));
+    const { page } = await open(browser, base, DEMO);
+    report("404 on arrival", await scan(page));
+    await page.click(houseButton("parcels"));
+    await sleep(600);
+    report("404 knocked on a house", await scan(page));
+    await page.keyboard.press("p");
+    await sleep(300);
+    report("404 peeking through the letterbox", await scan(page));
+    await page.click(houseButton("rates"));
+    await sleep(400);
+    await page.click("xpath/.//button[contains(., 'Hand the letter over')]");
+    await sleep(400);
+    report("404 after a wrong house (the nudge)", await scan(page));
+    await page.click(houseButton("parcels"));
+    await sleep(400);
+    await page.click("xpath/.//button[contains(., 'Hand the letter over')]");
+    await sleep(1800);
+    report("404 delivered, with the slip", await scan(page));
     await page.close();
   }
   {
-    const { page } = await open(browser, base, "/asdfgh");
-    report("404 smudged address", await scan(page));
+    const { page } = await open(browser, base, DEMO, { before: seedMohalla(["/old-1", "/old-2", "/old-3"]) });
+    report("404 with ghost houses, lamps lit and the mohalla", await scan(page));
     await page.close();
   }
-  {
-    const { page } = await open(browser, base, "/qqq/zzz", { width: 360, height: 780, mobile: true });
-    report("404 on a phone", await scan(page));
+  for (const [name, path, opts] of [
+    ["404 with an unreadable address", "/asdfgh", {}],
+    ["404 with a locked-door address", "/wp-admin", {}],
+    ["404 with a file address", "/files/brochure.pdf", {}],
+    ["404 with Hindi and emoji in the address", "/" + encodeURIComponent("डाक\u{1F400}"), {}],
+    ["404 on a phone", "/qqq/zzz", { width: 360, height: 780, mobile: true }],
+  ]) {
+    const { page } = await open(browser, base, path, opts);
+    report(name, await scan(page));
     await page.close();
   }
   for (const p of ["/", "/parcels", "/stamps", "/rates", "/staff", "/credits"]) {
@@ -52,8 +70,42 @@ export async function a11y(base) {
     report(p, await scan(page));
     await page.close();
   }
+  {
+    const { page } = await open(browser, base, "/parcels");
+    await page.click("xpath/.//button[contains(., 'Plant')]");
+    await sleep(300);
+    report("/parcels with a plant in the planter", await scan(page));
+    await page.close();
+  }
+  {
+    const { page } = await open(browser, base, "/rates");
+    await page.click("xpath/.//button[@aria-label='Add one Anything with a live gecko inside']");
+    await page.click("xpath/.//button[@aria-label='Add one Postcard']");
+    await sleep(300);
+    report("/rates with a refused item and a price", await scan(page));
+    await page.close();
+  }
+  {
+    const { page } = await open(browser, base, "/stamps", { before: seedMohalla(["/old-1", "/old-2"]) });
+    await page.click(".mohalla-btn");
+    await sleep(300);
+    report("/stamps with houses in the mohalla", await scan(page));
+    await page.close();
+  }
 
-  // Slow network: the explanation must arrive in the server HTML, long before the scripts.
+  // ---- Reduced motion: no walking animation, the page is still complete
+  {
+    const { page } = await open(browser, base, DEMO, { reduce: true });
+    await page.click(houseButton("parcels"));
+    await sleep(300);
+    const walking = await page.$eval(".walker", (e) => e.classList.contains("walking"));
+    const anim = await page.$eval(".slot-btn", (e) => getComputedStyle(e).animationName);
+    check("Reduced motion: the walker does not animate between doors", walking === false);
+    check("Reduced motion: no looping animations on the doors", anim === "none" || anim === "");
+    await page.close();
+  }
+
+  // ---- Slow network: the explanation must arrive in the server HTML, long before the scripts
   {
     const page = await browser.newPage();
     const cdp = await page.createCDPSession();
@@ -70,9 +122,10 @@ export async function a11y(base) {
     const h1 = await page.$eval("h1", (e) => e.textContent);
     const tHeading = Date.now() - t0;
     const links = await page.$$eval("main a.btn", (a) => a.length);
-    check("Slow 3G: the headline and recovery links are in the first HTML", h1.includes("packed up and moved") && links >= 1, `${tHeading}ms`);
+    const houses = await page.$$eval("[data-gali] li.slot", (e) => e.length);
+    check("Slow 3G: the headline, recovery links and the drawn gali are in the first HTML", h1.includes("packed up and moved") && links >= 1 && houses >= 8, `${tHeading}ms, ${houses} houses`);
     await page.waitForNetworkIdle({ idleTime: 800, timeout: 90000 });
-    check("Slow 3G: the page stays under 450 KB", bytes < 450 * 1024, `${(bytes / 1024).toFixed(0)} KB`);
+    check("Slow 3G: the whole 404 page stays under 450 KB", bytes < 450 * 1024, `${(bytes / 1024).toFixed(0)} KB`);
     await page.close();
   }
 

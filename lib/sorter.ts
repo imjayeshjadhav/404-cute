@@ -151,6 +151,16 @@ export function hashString(input: string): number {
   return h >>> 0;
 }
 
-export function caseNumber(address: string): string {
-  return `DL-${(hashString(address) % 9000 + 1000).toString()}`;
+/**
+ * The lost address's PIN code. Real Indian PIN codes are six digits; ours all
+ * start with 404 (naturally) and the last three come from the address, so the
+ * same address always gets the same code. It is part of the story, not a lookup.
+ */
+export function pinCode(address: string): string {
+  return `404${String(hashString(address.toLowerCase()) % 1000).padStart(3, "0")}`;
+}
+
+/** "404217" as "404 217". */
+export function formatPin(pin: string): string {
+  return `${pin.slice(0, 3)} ${pin.slice(3)}`;
 }

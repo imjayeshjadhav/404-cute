@@ -1,85 +1,101 @@
 import type { Metadata } from "next";
-import { PageIntro } from "@/components/site/PageIntro";
+import { SECTION_BY_ID } from "@/lib/sections";
+import { PageHead } from "@/components/site/PageHead";
 
-export const metadata: Metadata = {
-  title: "Credits",
-  description: "How the Underburrow Post Office was built, the licences, and the AI disclosure.",
-};
+const page = SECTION_BY_ID.credits;
 
-const CREDITS = [
-  { what: "Young Serif", who: "Bartłomiej Różycki", licence: "SIL Open Font License 1.1", via: "Google Fonts (self-hosted by next/font)" },
-  { what: "Atkinson Hyperlegible", who: "Braille Institute of America", licence: "SIL Open Font License 1.1", via: "Google Fonts (self-hosted by next/font)" },
-  { what: "Gochi Hand", who: "Huerta Tipográfica", licence: "SIL Open Font License 1.1", via: "Google Fonts (self-hosted by next/font)" },
-  { what: "Font files for postcards (same three fonts, .woff)", who: "Fontsource", licence: "SIL Open Font License 1.1", via: "@fontsource packages, copied into the repository" },
-  { what: "Next.js, React", who: "Vercel and Meta", licence: "MIT", via: "npm" },
-  { what: "Motion", who: "Motion Division", licence: "MIT", via: "npm" },
-  { what: "Tailwind CSS", who: "Tailwind Labs", licence: "MIT", via: "npm" },
+export const metadata: Metadata = { title: page.title, description: page.description };
+
+interface Line {
+  item: string;
+  by: string;
+  licence: string;
+}
+
+const FONTS: Line[] = [
+  { item: "Young Serif", by: "Bartłomiej Różycki", licence: "SIL OFL 1.1" },
+  { item: "Atkinson Hyperlegible", by: "Braille Institute of America", licence: "SIL OFL 1.1" },
+  { item: "Gochi Hand", by: "Huerta Tipográfica", licence: "SIL OFL 1.1" },
+  { item: "Kalam (the Hindi signage)", by: "Indian Type Foundry", licence: "SIL OFL 1.1" },
+  { item: "The same three Latin fonts as .woff files, for postcards", by: "Fontsource", licence: "SIL OFL 1.1" },
 ];
+
+const LIBRARIES: Line[] = [
+  { item: "Next.js and React", by: "Vercel and Meta", licence: "MIT" },
+  { item: "Motion", by: "Motion Division", licence: "MIT" },
+  { item: "Tailwind CSS", by: "Tailwind Labs", licence: "MIT" },
+  { item: "puppeteer-core (tests only)", by: "the Puppeteer authors", licence: "Apache-2.0" },
+  { item: "axe-core (tests only)", by: "Deque Systems", licence: "MPL-2.0" },
+  { item: "tsx (tests only)", by: "Hiroki Osame", licence: "MIT" },
+];
+
+function Section({ title, lines }: { title: string; lines: Line[] }) {
+  return (
+    <section aria-label={title} className="mt-6">
+      <h2 className="font-[family-name:var(--font-display)] text-xl text-soil-deep">{title}</h2>
+      <ul className="mt-2">
+        {lines.map((l) => (
+          <li key={l.item} className="receipt-line">
+            <span className="receipt-item">
+              {l.item}
+              <span className="block text-sm text-pencil">
+                {l.by}, {l.licence}
+              </span>
+            </span>
+            <span className="receipt-price">0 annas</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export default function CreditsPage() {
   return (
-    <main id="main" className="mx-auto max-w-4xl px-4 pt-6 sm:px-6 sm:pt-12">
-      <PageIntro kicker="The archive" title="Credits" motif="key" colour="#a8173b">
-        <p>
-          Underburrow Post Office was built for the haX.baby 404 Hackathon, theme &ldquo;The Pocket Post Office&rdquo;.
-          The whole site exists so that its 404 page has somewhere real to send you.
-        </p>
-      </PageIntro>
+    <main id="main" className="mx-auto max-w-3xl px-4 pt-6 sm:px-6 sm:pt-12">
+      <PageHead id="credits" kicker="The archive" />
 
-      <section className="mt-14" aria-labelledby="art">
-        <h2 id="art" className="text-3xl text-soil-deep">
-          Art and sound
-        </h2>
-        <p className="mt-3">
-          Every illustration (Marlo, the stamps, postmarks, envelope and pigeonholes) is hand-written SVG made for this
-          project. The paper grain is an SVG noise filter. Sounds are synthesised live with the Web Audio API and are off
-          until you turn them on. There are no image, audio or tracking files on the site.
-        </p>
-      </section>
-
-      <section className="mt-12" aria-labelledby="libs">
-        <h2 id="libs" className="text-3xl text-soil-deep">
-          Fonts and libraries
-        </h2>
-        <div className="paper mt-5 overflow-x-auto rounded-2xl">
-          <table className="w-full min-w-[34rem] text-left">
-            <caption className="sr-only">Open-source fonts and libraries used, with licences</caption>
-            <thead>
-              <tr className="bg-soil text-cream">
-                <th scope="col" className="px-4 py-3">Asset</th>
-                <th scope="col" className="px-4 py-3">By</th>
-                <th scope="col" className="px-4 py-3">Licence</th>
-                <th scope="col" className="px-4 py-3">From</th>
-              </tr>
-            </thead>
-            <tbody>
-              {CREDITS.map((c) => (
-                <tr key={c.what} className="border-t border-soil/15">
-                  <th scope="row" className="px-4 py-3 font-bold">{c.what}</th>
-                  <td className="px-4 py-3">{c.who}</td>
-                  <td className="px-4 py-3">{c.licence}</td>
-                  <td className="px-4 py-3 text-pencil">{c.via}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <article className="receipt mx-auto mt-12 max-w-xl" aria-labelledby="receipt-title">
+        <div className="text-center">
+          <p lang="hi" className="font-deva text-2xl text-ink">
+            छोटा डाक घर
+          </p>
+          <h2 id="receipt-title" className="font-[family-name:var(--font-display)] text-2xl text-soil-deep">
+            Chhota Dak Ghar
+          </h2>
+          <p className="text-sm text-pencil">Gali No. 404, Chhota Bazaar</p>
+          <p className="mt-1 text-sm text-pencil">Receipt for: how this post office was built</p>
         </div>
-      </section>
 
-      <section className="mt-12" aria-labelledby="ai">
-        <h2 id="ai" className="text-3xl text-soil-deep">
-          AI disclosure
-        </h2>
-        <p className="mt-3">
-          This project was built with help from Claude Code (Anthropic), which assisted with concept development, design
-          direction, writing the Next.js code and SVG illustrations, copywriting, and testing. The team chose the concept,
-          reviewed and directed the work, and is responsible for the result. No AI-generated images or audio are used.
+        <Section title="Fonts" lines={FONTS} />
+        <Section title="Libraries" lines={LIBRARIES} />
+
+        <section aria-label="Art and sound" className="mt-6">
+          <h2 className="font-[family-name:var(--font-display)] text-xl text-soil-deep">Art and sound</h2>
+          <p className="mt-2">
+            Every house, character, stamp and postmark is hand-written SVG made for this project. The paper grain is an SVG noise filter. Sounds are synthesised live with the Web Audio API and stay off until you turn them on. There are no stock images, audio files or trackers.
+          </p>
+        </section>
+
+        <p className="receipt-total">
+          <span>Total charged</span>
+          <span>0 annas</span>
         </p>
-      </section>
+
+        <section aria-labelledby="ai-title" className="mt-6">
+          <h2 id="ai-title" className="font-[family-name:var(--font-display)] text-xl text-soil-deep">
+            AI disclosure
+          </h2>
+          <p className="mt-2">
+            This project was built with help from Claude Code (Anthropic), which assisted with concept development, design direction, writing the Next.js code and SVG illustrations, copywriting, and testing. The team chose the concept, reviewed and directed the work, and is responsible for the result. No AI-generated images or audio are used.
+          </p>
+        </section>
+
+        <p className="mt-8 text-center font-hand text-xl text-ink">Thank you. Please come again, by any address.</p>
+        <div className="receipt-barcode" aria-hidden="true" />
+      </article>
     </main>
   );
 }
 
-// Real pages are prerendered. (The 404 page reads request headers, which would otherwise
-// make every page render per request.)
 export const dynamic = "force-static";

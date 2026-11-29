@@ -24,10 +24,11 @@ type State =
   | { kind: "done"; data: SortResponse; query: string };
 
 /**
- * A pencilled address field: describe what you were looking for and Marlo
- * sorts it with the same rules as the pigeonhole wall (via /api/sort).
+ * "Ask at the counter": describe what you were looking for and Jayesh sorts
+ * it with the same rules as the gali (via /api/sort). Handles an empty or
+ * too-short question, a slow server, a busy server and being offline.
  */
-export function AskMarlo({ initialHint }: { initialHint: string }) {
+export function AskAtCounter({ initialHint }: { initialHint: string }) {
   const id = useId();
   const [value, setValue] = useState("");
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -42,28 +43,36 @@ export function AskMarlo({ initialHint }: { initialHint: string }) {
     }
     setFieldError(null);
     setState({ kind: "loading" });
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
     try {
-      const res = await fetch(`/api/sort?q=${encodeURIComponent(q)}`);
+      const res = await fetch(`/api/sort?q=${encodeURIComponent(q)}`, { signal: controller.signal });
+      if (res.status === 429) throw new Error("busy");
       if (!res.ok) throw new Error(String(res.status));
-      const data = (await res.json()) as SortResponse;
-      setState({ kind: "done", data, query: q });
-    } catch {
-      setState({ kind: "error", message: "The pneumatic tube jammed. Try again, or use the links at the top of the page." });
+      setState({ kind: "done", data: (await res.json()) as SortResponse, query: q });
+    } catch (error) {
+      const busy = error instanceof Error && error.message === "busy";
+      setState({
+        kind: "error",
+        message: busy
+          ? "The counter is busy right now. Wait a moment and ask again, or use the gali above."
+          : "The pneumatic tube jammed. Try again, or use the links at the top of the page.",
+      });
+    } finally {
+      window.clearTimeout(timer);
     }
   }
 
   const top = state.kind === "done" ? state.data.ranking.filter((r) => r.score > 0).slice(0, 3) : [];
 
   return (
-    <section aria-labelledby={`${id}-title`} className="paper ruled mt-16 rounded-3xl p-6 sm:p-10">
+    <section aria-labelledby={`${id}-title`} className="paper ruled rounded-3xl p-6 sm:p-10">
       <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <div>
           <h2 id={`${id}-title`} className="text-3xl text-soil-deep sm:text-4xl">
-            Ask Marlo where it went
+            Ask at the counter
           </h2>
-          <p className="mt-3 text-pencil">
-            Looking for something in particular? Write a few words and Marlo will sniff out the right drawer.
-          </p>
+          <p className="mt-3 text-pencil">Looking for something in particular? Write a few words and Jayesh will sniff out the right house.</p>
           <p className="font-hand mt-4 text-lg text-ink">{initialHint}</p>
         </div>
 
@@ -83,7 +92,7 @@ export function AskMarlo({ initialHint }: { initialHint: string }) {
                 onChange={(e) => setValue(e.target.value)}
                 aria-invalid={fieldError ? true : undefined}
                 aria-describedby={fieldError ? `${id}-err` : `${id}-help`}
-                placeholder="e.g. sunflower seeds"
+                placeholder="e.g. tomato seeds"
                 className="font-hand mt-2 min-h-12 w-full rounded-xl border-2 border-soil-deep/70 bg-[#fffdf3] px-4 text-xl text-graphite placeholder:text-pencil/70 focus-visible:border-airmail"
               />
               {fieldError ? (
@@ -92,12 +101,12 @@ export function AskMarlo({ initialHint }: { initialHint: string }) {
                 </p>
               ) : (
                 <p id={`${id}-help`} className="mt-2 text-sm text-pencil">
-                  Spelling doesn&rsquo;t matter much. Marlo reads by nose.
+                  Spelling doesn&rsquo;t matter much. Jayesh reads by nose.
                 </p>
               )}
             </div>
             <button type="submit" className="btn btn-ink sm:mt-8" disabled={state.kind === "loading"}>
-              {state.kind === "loading" ? "Sniffing..." : "Ask Marlo"}
+              {state.kind === "loading" ? "Sniffing..." : "Ask Jayesh"}
             </button>
           </form>
 

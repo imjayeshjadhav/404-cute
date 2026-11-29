@@ -20,10 +20,13 @@
   --color-soil-deep: #3b271c;
   --color-airmail: #2f4d8f;
   --color-leaf: #256b3e;
+  --color-marigold: #e8a33d;
+  --color-terracotta: #b8532e;
 
   --font-display: var(--font-young-serif), Georgia, serif;
   --font-body: var(--font-atkinson), system-ui, sans-serif;
   --font-hand: var(--font-gochi), "Comic Sans MS", cursive;
+  --font-deva: var(--font-kalam), var(--font-gochi), cursive;
 
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -291,35 +294,9 @@ p {
     transform: translateY(0);
   }
 }
-@keyframes write-on {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
 @keyframes draw-line {
   to {
     stroke-dashoffset: 0;
-  }
-}
-@keyframes rattle {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(-5px) rotate(-1deg);
-  }
-  40% {
-    transform: translateX(5px) rotate(1deg);
-  }
-  60% {
-    transform: translateX(-3px);
-  }
-  80% {
-    transform: translateX(3px);
   }
 }
 @keyframes nose-wiggle {
@@ -337,38 +314,6 @@ p {
     transform: rotate(5deg) scale(1.03);
   }
 }
-@keyframes sway {
-  0%,
-  100% {
-    transform: rotate(-2deg);
-  }
-  50% {
-    transform: rotate(2deg);
-  }
-}
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(var(--r0, -4deg));
-  }
-  50% {
-    transform: translateY(-10px) rotate(var(--r1, 3deg));
-  }
-}
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes glow {
-  0%,
-  100% {
-    opacity: 0.85;
-  }
-  50% {
-    opacity: 1;
-  }
-}
 @keyframes blink {
   0%,
   92%,
@@ -383,30 +328,11 @@ p {
 .anim-drop {
   animation: drop-in 900ms var(--ease-out-soft) both;
 }
-.anim-thunk {
-  animation: thunk 520ms var(--ease-out-soft) both;
-}
 .anim-rise {
   animation: rise 640ms var(--ease-out-soft) both;
 }
 .anim-pop {
   animation: pop-up 700ms var(--ease-spring) both;
-}
-.anim-write {
-  animation: write-on 1100ms steps(28, end) both;
-}
-.anim-rattle {
-  animation: rattle 380ms ease-in-out;
-}
-.anim-sway {
-  transform-origin: 50% 0;
-  animation: sway 5s ease-in-out infinite;
-}
-.anim-float {
-  animation: float 7s ease-in-out infinite;
-}
-.anim-glow {
-  animation: glow 2.4s ease-in-out infinite;
 }
 .nose-wiggle {
   transform-box: fill-box;
@@ -436,23 +362,7 @@ p {
 .delay-4 {
   animation-delay: 600ms;
 }
-.delay-5 {
-  animation-delay: 820ms;
-}
-.delay-6 {
-  animation-delay: 1050ms;
-}
 
-/* Ticker of stamps on the landing page. */
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 48s linear infinite;
-}
-.marquee:hover .marquee-track,
-.marquee:focus-within .marquee-track {
-  animation-play-state: paused;
-}
 
 /* An address too smudged to read: rubbed pencil with a bleed. Still legible to us. */
 .smudge {
@@ -463,44 +373,7 @@ p {
   filter: blur(0.45px);
 }
 
-/* Burrow Map chambers are links when the map is interactive. */
-.map-chamber {
-  cursor: pointer;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 220ms var(--ease-spring);
-  outline: none;
-}
-.map-chamber:hover {
-  transform: scale(1.06);
-}
-.map-chamber:hover .chamber-shape {
-  stroke: var(--color-ink);
-  stroke-width: 5;
-}
-.map-chamber:focus-visible .chamber-shape {
-  stroke: var(--color-airmail);
-  stroke-width: 6;
-}
 
-/* Landing page drawers slide out on hover/focus. */
-.drawer {
-  transition:
-    transform 260ms var(--ease-spring),
-    box-shadow 260ms var(--ease-out-soft);
-}
-.drawer:hover,
-.drawer:focus-visible {
-  transform: translateY(-6px);
-  box-shadow: 0 14px 0 -4px var(--color-soil-deep);
-}
-.drawer .drawer-letter {
-  transition: transform 320ms var(--ease-spring);
-}
-.drawer:hover .drawer-letter,
-.drawer:focus-visible .drawer-letter {
-  transform: translateY(-14px) rotate(-5deg);
-}
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -514,13 +387,691 @@ p {
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
-  .marquee-track {
-    animation: none !important;
-  }
-  .anim-write,
   .pencil-draw {
     animation: none !important;
     clip-path: none !important;
     stroke-dashoffset: 0 !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   The gali (the lane the 404 page lays out from your address)
+   ------------------------------------------------------------------ */
+.font-deva {
+  font-family: var(--font-deva);
+}
+
+.gali {
+  --slot-w: 8.5rem;
+  --sky: linear-gradient(#fdeab0, #fff6d6 72%);
+  position: relative;
+  overflow: hidden;
+  border: 2px solid rgb(59 39 28 / 0.7);
+  border-radius: 1.25rem;
+  background: var(--sky);
+  box-shadow: 0 14px 28px -18px rgb(59 39 28 / 0.65);
+}
+.gali-sky-1 { --sky: linear-gradient(#fbe3bd, #fff1cf 72%); }
+.gali-sky-2 { --sky: linear-gradient(#f9e7b8, #fff6d6 72%); }
+.gali-sky-3 { --sky: linear-gradient(#fdd9b8, #fff3d2 72%); }
+.gali-night {
+  --sky: linear-gradient(#4a3550, #b96a6e 62%, #f3c18f 100%);
+}
+.gali-sun {
+  position: absolute;
+  right: 2.2rem;
+  top: 0.9rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 9999px;
+  background: #fbd35e;
+  border: 2px solid var(--color-ink);
+  box-shadow: 0 0 0 6px rgb(251 211 94 / 0.35);
+  pointer-events: none;
+}
+.gali-night .gali-sun {
+  background: #fff6d6;
+  box-shadow: 0 0 22px 8px rgb(255 246 214 / 0.45);
+  border-color: rgb(255 246 214 / 0.7);
+}
+
+.gali-scroll {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-soil) transparent;
+}
+.gali-track {
+  position: relative;
+  display: inline-block;
+  min-width: 100%;
+  padding: 0 1.5rem 0.5rem;
+}
+/* The pavement: a pencilled strip of butter-dark cobbles under every label. */
+.gali-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: calc(1.5rem + var(--slot-w) * 1.583);
+  background:
+    radial-gradient(circle at 50% 50%, rgb(168 23 59 / 0.18) 0 2px, transparent 3px) 0 0 / 22px 14px,
+    #f1d684;
+  border-top: 2px solid rgb(168 23 59 / 0.55);
+}
+.gali-ground-1 .gali-track::before {
+  background:
+    linear-gradient(90deg, rgb(168 23 59 / 0.16) 0 2px, transparent 2px) 0 0 / 26px 100%,
+    #f1d684;
+  border-top: 2px solid rgb(168 23 59 / 0.55);
+}
+.gali-ground-2 .gali-track::before {
+  background:
+    radial-gradient(ellipse at 50% 60%, rgb(37 107 62 / 0.25) 0 3px, transparent 4px) 0 0 / 30px 18px,
+    #f1d684;
+  border-top: 2px solid rgb(168 23 59 / 0.55);
+}
+.gali-houses {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 1.5rem 0 0;
+  list-style: none;
+}
+.slot {
+  position: relative;
+  flex: none;
+  width: var(--slot-w);
+}
+.slot-btn {
+  display: block;
+  width: 100%;
+  padding: 0 0.25rem 0.4rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--color-graphite);
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.slot-art {
+  position: relative;
+  display: block;
+}
+.house-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transition: transform 220ms var(--ease-spring);
+}
+.slot-btn:hover .house-svg {
+  transform: translateY(-3px);
+}
+.slot[data-selected="true"] .slot-btn {
+  background: rgb(255 246 214 / 0.55);
+}
+.slot-plate {
+  display: inline-grid;
+  min-width: 1.7rem;
+  height: 1.7rem;
+  margin-top: 0.3rem;
+  padding: 0 0.3rem;
+  place-items: center;
+  border: 2px solid var(--color-soil-deep);
+  border-radius: 0.4rem;
+  background: var(--color-cream);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.slot[data-selected="true"] .slot-plate {
+  background: var(--color-ink);
+  color: var(--color-cream);
+}
+.slot-name {
+  display: block;
+  min-height: 2.3rem;
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.slot-pin {
+  display: block;
+  font-family: var(--font-hand);
+  font-size: 0.95rem;
+  color: var(--color-ink-deep);
+}
+.slot[data-type="ghost"] .slot-name,
+.slot[data-type="lot"] .slot-name {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-size: 1rem;
+  color: var(--color-graphite);
+}
+.slot[data-type="ghost"] .slot-btn {
+  opacity: 0.8;
+}
+.slot-ext,
+.slot-stamp {
+  position: absolute;
+  left: 50%;
+  font-weight: 700;
+  line-height: 1;
+}
+.slot-ext {
+  bottom: 0.9rem;
+  transform: translateX(-50%) rotate(-4deg);
+  padding: 0.2rem 0.4rem;
+  border: 2px solid var(--color-soil-deep);
+  border-radius: 0.3rem;
+  background: var(--color-cream);
+  font-size: 0.8rem;
+}
+.slot-stamp {
+  top: 30%;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  transform: translateX(-50%) rotate(-10deg);
+  border: 3px solid var(--color-leaf);
+  border-radius: 9999px;
+  background: rgb(255 246 214 / 0.95);
+  color: var(--color-leaf);
+  animation: thunk 520ms var(--ease-out-soft) both;
+}
+/* Doors swing open, windows light up, the letterbox glints. */
+.house-svg .door-leaf {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transition: transform 520ms var(--ease-out-soft);
+}
+.slot[data-open="true"] .door-leaf {
+  transform: scaleX(0.12);
+}
+.house-svg .doorway {
+  transition: fill 400ms ease;
+}
+.slot[data-open="true"] .doorway {
+  fill: #ffd36b;
+}
+.is-lit .glass {
+  fill: #ffe28a;
+}
+.house-svg .letterbox {
+  transition: fill 200ms ease;
+}
+.slot-btn:hover .letterbox,
+.slot[data-selected="true"] .letterbox {
+  fill: #f2b84b;
+}
+.slot[data-hint="true"] .letterbox {
+  animation: glint 2.6s ease-in-out infinite;
+}
+.house-svg .flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flicker 1.4s ease-in-out infinite;
+}
+@keyframes glint {
+  0%, 70%, 100% { filter: none; }
+  80% { filter: drop-shadow(0 0 3px #ffd36b) brightness(1.25); }
+}
+@keyframes flicker {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(0.85, 1.15); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
+
+/* A lamp at the corner of each plot, once the lamps are lit (third visit onwards). */
+.lamp {
+  position: absolute;
+  right: -0.15rem;
+  bottom: 0.2rem;
+  width: 6px;
+  height: 3.4rem;
+  border-radius: 3px;
+  background: #3b271c;
+  pointer-events: none;
+}
+.lamp::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: -7px;
+  width: 20px;
+  height: 12px;
+  border-radius: 50% 50% 30% 30%;
+  background: #ffe28a;
+  box-shadow: 0 0 18px 8px rgb(255 226 138 / 0.7);
+}
+
+/* Jayesh, walking the gali. */
+.walker {
+  position: absolute;
+  left: 0;
+  top: calc(1.5rem + var(--slot-w) * 1.583 - 3.1rem);
+  z-index: 5;
+  width: 56px;
+  margin-left: -28px;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+.walker-art {
+  display: block;
+  width: 56px;
+  height: 56px;
+}
+.walking .walker-art {
+  animation: bob 380ms ease-in-out infinite;
+}
+.walker-letter {
+  position: absolute;
+  right: -4px;
+  bottom: 14px;
+  width: 16px;
+  height: 11px;
+  border: 2px solid var(--color-ink);
+  border-radius: 2px;
+  background: var(--color-cream);
+}
+.fly-letter {
+  position: absolute;
+  left: 0;
+  top: calc(1.5rem + var(--slot-w) * 1.583 - 2.2rem);
+  z-index: 6;
+  width: 18px;
+  height: 12px;
+  margin-left: -9px;
+  border: 2px solid var(--color-ink);
+  border-radius: 2px;
+  background: var(--color-cream);
+  pointer-events: none;
+}
+.gali-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5rem;
+  pointer-events: none;
+}
+.gali-edge-l { left: 0; background: linear-gradient(90deg, rgb(251 231 161 / 0.85), transparent); }
+.gali-edge-r { right: 0; background: linear-gradient(270deg, rgb(251 231 161 / 0.85), transparent); }
+
+/* The postmark on the delivery slip. */
+.postmark-ring {
+  display: grid;
+  aspect-ratio: 1;
+  place-content: center;
+  gap: 0.1rem;
+  border: 4px solid var(--color-ink);
+  border-radius: 9999px;
+  box-shadow:
+    inset 0 0 0 4px var(--color-cream),
+    inset 0 0 0 6px var(--color-ink);
+  color: var(--color-ink);
+  text-align: center;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  transform: rotate(-9deg);
+  animation: thunk 520ms var(--ease-out-soft) both;
+}
+.postmark-ring strong {
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+}
+
+/* Your mohalla: a row of houses, one per lost address. */
+.mohalla-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mohalla-row-large {
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+}
+.mohalla-house {
+  text-align: center;
+}
+.mohalla-btn {
+  display: block;
+  width: 100%;
+  padding: 0.35rem;
+  border: 2px solid transparent;
+  border-radius: 0.75rem;
+  background: transparent;
+  cursor: pointer;
+}
+.mohalla-btn:hover {
+  background: rgb(255 246 214 / 0.6);
+}
+.mohalla-btn[aria-pressed="true"] {
+  border-color: var(--color-ink);
+  background: var(--color-cream);
+}
+.mohalla-name {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: var(--font-hand);
+  font-size: 0.95rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+/* The mini gali on the landing page: smaller houses, no walker. */
+.gali-mini {
+  --slot-w: 4.9rem;
+  border-radius: 1rem;
+}
+.gali-mini .slot-plate {
+  min-width: 1.4rem;
+  height: 1.4rem;
+  font-size: 0.75rem;
+}
+.gali-mini .gali-houses {
+  padding-top: 1rem;
+}
+.gali-mini .gali-track::before {
+  top: calc(1rem + var(--slot-w) * 1.583);
+}
+.gali-mini .slot[data-selected="true"] .slot-btn {
+  background: rgb(255 246 214 / 0.75);
+  box-shadow: 0 0 0 2px var(--color-ink);
+}
+
+/* ------------------------------------------------------------------
+   Seed shelf, planter, receipt
+   ------------------------------------------------------------------ */
+.shelf-slot {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-bottom: 0.4rem;
+}
+.shelf-slot::after {
+  content: "";
+  position: absolute;
+  left: -0.5rem;
+  right: -0.5rem;
+  bottom: 0;
+  height: 0.45rem;
+  border-radius: 0.2rem;
+  background: #3b271c;
+}
+.packet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 6.8rem;
+  min-height: 9rem;
+  padding: 0.9rem 0.4rem 0.5rem;
+  border: 2px solid var(--color-soil-deep);
+  border-radius: 0.3rem 0.3rem 0.15rem 0.15rem;
+  background: var(--color-cream);
+  color: var(--color-graphite);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 200ms var(--ease-spring),
+    box-shadow 200ms ease;
+}
+.packet::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: -2px;
+  height: 0.55rem;
+  border-radius: 0.3rem 0.3rem 0 0;
+  background: repeating-linear-gradient(90deg, var(--packet) 0 5px, transparent 5px 9px);
+}
+.packet-band {
+  display: block;
+  height: 2.1rem;
+  margin: 0.2rem 0 0.4rem;
+  border-radius: 0.2rem;
+  background: var(--packet);
+  opacity: 0.9;
+}
+.packet-name {
+  flex: 1;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.packet-price {
+  margin-top: 0.3rem;
+  font-family: var(--font-hand);
+  font-size: 0.95rem;
+  color: var(--packet);
+}
+.packet:hover {
+  transform: translateY(-4px) rotate(-1deg);
+}
+.packet[aria-pressed="true"] {
+  transform: translateY(-8px);
+  box-shadow: 0 0 0 3px var(--color-ink);
+}
+.planter {
+  padding: 0.75rem;
+  border: 3px solid #3b271c;
+  border-radius: 0.5rem 0.5rem 1.2rem 1.2rem;
+  background: linear-gradient(#c8693f, #b8532e);
+  box-shadow: 0 14px 24px -16px rgb(59 39 28 / 0.8);
+}
+.planter-plot {
+  display: grid;
+  aspect-ratio: 80 / 110;
+  place-items: end center;
+  border-radius: 0.3rem;
+  background: rgb(255 246 214 / 0.35);
+}
+.planter-empty {
+  align-self: center;
+  font-family: var(--font-hand);
+  font-size: 1rem;
+  color: var(--color-soil-deep);
+}
+.receipt {
+  --z: 9px;
+  padding: 2.5rem 1.75rem 2.75rem;
+  background-color: var(--color-cream);
+  background-image: var(--grain);
+  box-shadow: 0 16px 30px -22px rgb(59 39 28 / 0.6);
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--z)) 51% repeat-x;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--z)) 51% repeat-x;
+}
+.receipt-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px dotted rgb(90 62 46 / 0.5);
+}
+.receipt-item {
+  flex: 1;
+}
+.receipt-price {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.receipt-total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+  padding: 0.5rem 0;
+  border-top: 2px solid var(--color-soil-deep);
+  border-bottom: 2px solid var(--color-soil-deep);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.receipt-barcode {
+  height: 2.75rem;
+  margin: 1.5rem auto 0;
+  max-width: 14rem;
+  background: repeating-linear-gradient(90deg, #3b271c 0 2px, transparent 2px 5px, #3b271c 5px 9px, transparent 9px 11px, #3b271c 11px 12px, transparent 12px 16px);
+}
+
+/* ------------------------------------------------------------------
+   The street corner on the landing page
+   ------------------------------------------------------------------ */
+.corner {
+  --slot-w: 8.5rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 25rem;
+  border-radius: 1.5rem;
+}
+.corner .gali-sun {
+  right: 1.4rem;
+  top: 4.6rem;
+}
+.corner-sign {
+  position: relative;
+  z-index: 2;
+  margin: 2.6rem auto 0;
+  width: fit-content;
+  max-width: 88%;
+}
+.corner-string {
+  position: absolute;
+  top: -1.6rem;
+  height: 1.8rem;
+  width: 2px;
+  background: #5a3e2e;
+}
+.corner-board {
+  padding: 0.45rem 1.3rem 0.5rem;
+  border: 3px solid var(--color-soil-deep);
+  border-radius: 0.6rem;
+  background: var(--color-cream);
+  box-shadow: 0 5px 0 var(--color-soil-deep);
+  text-align: center;
+  transform: rotate(-1.5deg);
+}
+.corner-shop {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0.5rem 1rem 0;
+}
+.corner-house {
+  width: min(72%, 17.5rem);
+  margin-bottom: -2px;
+}
+.corner-jayesh {
+  position: absolute;
+  bottom: 0.2rem;
+  left: 6%;
+  width: clamp(5rem, 24%, 7.5rem);
+}
+.corner-hours-wrap {
+  position: relative;
+  width: fit-content;
+  margin: 1.5rem auto 0;
+}
+.corner-hours-wrap .corner-string {
+  top: -1.5rem;
+  height: 1.6rem;
+}
+.corner-hours {
+  padding: 0.4rem 0.9rem;
+  border: 3px solid #3b271c;
+  border-radius: 0.5rem;
+  background: var(--color-soil);
+  text-align: center;
+  transform: rotate(1.8deg);
+  box-shadow: 0 4px 0 #3b271c;
+}
+.corner-ground {
+  height: 2.2rem;
+  border-top: 2px solid rgb(168 23 59 / 0.55);
+  background:
+    radial-gradient(circle at 50% 50%, rgb(168 23 59 / 0.18) 0 2px, transparent 3px) 0 0 / 22px 14px,
+    #f1d684;
+}
+@media (max-width: 1023px) {
+  .corner {
+    min-height: 22rem;
+  }
+}
+
+/* ------------------------------------------------------------------
+   The action dock under the gali: always in reach, pinned to the bottom
+   of the screen while you are in the lane.
+   ------------------------------------------------------------------ */
+.dock {
+  position: sticky;
+  bottom: 0.6rem;
+  z-index: 30;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.6rem;
+  border: 2px solid rgb(59 39 28 / 0.65);
+  border-radius: 1rem;
+  background-color: var(--color-cream);
+  background-image: var(--grain);
+  box-shadow: 0 12px 26px -10px rgb(59 39 28 / 0.6);
+}
+.dock-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+.dock-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.dock-walk {
+  min-width: 3rem;
+  padding-inline: 0.8rem;
+}
+.dock-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.1rem 1rem;
+  margin-top: 0.25rem;
+  padding: 0 0.5rem;
+}
+@media (max-width: 639px) {
+  .dock {
+    padding: 0.4rem;
+  }
+  .dock-main {
+    gap: 0.35rem;
+  }
+  .dock-main .btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding-inline: 0.7rem;
+  }
+  .gali {
+    --slot-w: 7.2rem;
   }
 }

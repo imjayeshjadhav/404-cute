@@ -113,3 +113,23 @@ export function playRattle() {
     osc.stop(s + 0.06);
   }
 }
+
+/** Two knocks on a wooden door. */
+export function playKnock() {
+  const c = audio();
+  if (!c) return;
+  const t = c.currentTime;
+  [0, 0.16].forEach((offset) => {
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(190, t + offset);
+    osc.frequency.exponentialRampToValueAtTime(90, t + offset + 0.08);
+    g.gain.setValueAtTime(0.0001, t + offset);
+    g.gain.exponentialRampToValueAtTime(0.35, t + offset + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + offset + 0.11);
+    osc.connect(g).connect(c.destination);
+    osc.start(t + offset);
+    osc.stop(t + offset + 0.14);
+  });
+}

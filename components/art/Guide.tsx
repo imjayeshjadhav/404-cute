@@ -1,18 +1,18 @@
-export type MarloMood = "idle" | "thinking" | "happy" | "worried";
+export type GuideMood = "idle" | "thinking" | "happy" | "worried" | "asleep";
 
 const TENTACLES = Array.from({ length: 11 }, (_, i) => (i * 360) / 11);
 
 /**
- * Marlo, a star-nosed mole in an airmail cap. Reads addresses with the
+ * Jayesh, a star-nosed mole in an airmail cap. Reads addresses with the
  * nose, so the nose wiggles while thinking. Decorative by default: the
- * page always says in text what Marlo is saying.
+ * page always says in text what Jayesh is saying.
  */
-export function Marlo({
+export function Guide({
   mood = "idle",
   className,
   title,
 }: {
-  mood?: MarloMood;
+  mood?: GuideMood;
   className?: string;
   title?: string;
 }) {
@@ -56,10 +56,10 @@ export function Marlo({
       <ellipse cx="148" cy="146" rx="11" ry="6.5" fill="#f7a1b5" opacity="0.55" />
 
       {/* eyes */}
-      {mood === "happy" ? (
+      {mood === "happy" || mood === "asleep" ? (
         <g fill="none" stroke="#1f1510" strokeWidth="3" strokeLinecap="round">
-          <path d="M81 124 Q88 115 95 124" />
-          <path d="M125 124 Q132 115 139 124" />
+          <path d={mood === "asleep" ? "M81 120 Q88 128 95 120" : "M81 124 Q88 115 95 124"} />
+          <path d={mood === "asleep" ? "M125 120 Q132 128 139 120" : "M125 124 Q132 115 139 124"} />
         </g>
       ) : (
         <g fill="#1f1510">

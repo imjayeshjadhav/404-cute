@@ -1,26 +1,21 @@
 import type { Metadata } from "next";
-import { PageIntro } from "@/components/site/PageIntro";
-import { StampAlbum } from "@/components/site/StampAlbum";
+import { SECTION_BY_ID } from "@/lib/sections";
+import { PageHead } from "@/components/site/PageHead";
+import { Mohalla } from "@/components/street/Mohalla";
 
-export const metadata: Metadata = {
-  title: "Stamp Album",
-  description: "Every stamp you have earned at the Underburrow dead letter desk.",
-};
+const page = SECTION_BY_ID.stamps;
 
-export default function StampsPage() {
+export const metadata: Metadata = { title: page.title, description: page.description };
+
+export default function MohallaPage() {
   return (
     <main id="main" className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-12">
-      <PageIntro kicker="Kept by Pim the shrew" title="Stamp Album" motif="envelope" colour="#c21e46">
-        <p>
-          Stamps are earned at the dead letter desk, not bought. Pim presses each one here, under glass. Your album lives
-          in this browser only, and nobody else can see it.
-        </p>
-      </PageIntro>
-      <StampAlbum />
+      <PageHead id="stamps" kicker="Kept by Tanuja the shrew" />
+      <div className="mt-12">
+        <Mohalla />
+      </div>
     </main>
   );
 }
 
-// Real pages are prerendered. (The 404 page reads request headers, which would otherwise
-// make every page render per request.)
 export const dynamic = "force-static";

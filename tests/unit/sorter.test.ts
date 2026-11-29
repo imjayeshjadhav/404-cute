@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { caseNumber, cleanAddress, editDistance, readWords, sortLetter } from "../../lib/sorter";
+import { cleanAddress, editDistance, formatPin, pinCode, readWords, sortLetter } from "../../lib/sorter";
 
 describe("sortLetter", () => {
   it("sorts the demo address into Seeds & Parcels and explains why", () => {
@@ -77,9 +77,10 @@ describe("editDistance", () => {
   });
 });
 
-describe("caseNumber", () => {
-  it("is stable per address and looks like a case number", () => {
-    assert.equal(caseNumber("/x"), caseNumber("/x"));
-    assert.match(caseNumber("/x"), /^DL-\d{4}$/);
+describe("pinCode", () => {
+  it("is stable per address, ignores capitals, and starts with 404", () => {
+    assert.equal(pinCode("/x"), pinCode("/X"));
+    assert.match(pinCode("/x"), /^404\d{3}$/);
+    assert.equal(formatPin("404217"), "404 217");
   });
 });
