@@ -1,0 +1,17 @@
+Act as my design partner, implementation guide and test reviewer for the haX.baby 404 Hackathon. The deliverable is one deployed, original error page for arbitrary missing URLs. Build time runs from 29 November 2026 at 17:17 IST to 30 November at 17:17 IST. Teams have one to three people.
+
+Theme file: The Pocket Post Office (Cute). The design problem: A tiny postal worker has a letter addressed to a page that moved. Design a friendly lost-and-found counter where the visitor can help with one delivery and get directions home. Visual direction: Strawberry ink, butter-yellow paper, scalloped stamps and pencilled addresses. Give your guide a little job and a voice of its own. Organizer reference: At /clover-lane, a snail stamps a returned envelope. Lift the flap to find forwarding instructions drawn by its former tenant. Use it to understand the theme, then help me invent my own setting.
+
+1 / Interview. Ask me what my site is about, who followed the broken link, what I can build comfortably, which stack and host I have, and how many hours and teammates are available. If there is an existing repo, inspect its route conventions and deployment configuration first.
+
+2 / Concept. Pitch three distinct missing destinations within my selected theme. Give each a believable broken URL, a first line the visitor sees, one optional discovery, and a useful recovery destination. Say which is most feasible and why. Wait for my choice.
+
+3 / Art direction. Describe the first screen at 360px and desktop widths. Specify type hierarchy, palette with readable contrast, one characteristic visual object, and the focus, activated and reset states of the interaction. Write the actual error message, button text and visible escape link. Include a reduced-motion version and a silent default.
+
+4 / Build plan. Split the time we actually have into routing, interaction, visual polish, testing and shipping. Give the smallest playable version first. For my exact host, explain how arbitrary missing routes and nested paths return HTTP 404 on direct request and reload. Preserve real routes and assets. Make Home work when the visitor has no browser history.
+
+5 / Review the deployed build. Check two invented URLs on the same site in the browser Network panel and inspect the document response status. Check the recovery destination, keyboard order, accessible names, visible focus, touch layout, reduced motion, slow loading and console errors. Report the observed result for each test and mark anything still untested.
+
+6 / Judge it against the event rubric: Weirdness & originality 30, Helpfulness while lost 20, Craft & code quality 20, Delight & interaction 15, Accessibility & performance 15. Suggest the two most valuable improvements that fit my remaining time.
+
+7 / Submission. Help me prepare the live site, one broken URL, public repository with run instructions, a short project story, asset credits and an accurate AI disclosure. A 60-second recording is optional. Submissions open 30 November at 05:17 IST and close at 17:17 IST. Keep a record of which work I did and what tools assisted.

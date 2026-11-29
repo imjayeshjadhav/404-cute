@@ -1,0 +1,50 @@
+Bench test
+
+The judge’s visit
+We’ll visit your live site and type a nonsense address. It should serve your custom page and return HTTP 404. Open your browser’s Network panel, reload two invented URLs, and check the status of the document request. Try the recovery link from a fresh tab with no history.
+
+Check the same route on a phone, at keyboard-only navigation speed, and with reduced motion. Make sound optional. Someone who skips the entire interaction should still understand what happened and know where to go.
+
+Weirdness & originality
+30 pts
+A clear, memorable idea, not a template with a joke on it · Surprises on the first visit and still on the third · Commits to its own strange logic
+Helpfulness while lost
+20 pts
+A visible way home, back, or to search · Explains what went wrong in human words · Actually returns an HTTP 404 status
+Craft & code quality
+20 pts
+Clean, readable repository with a working README · No console errors, no broken assets · Works on a phone and a laptop
+Delight & interaction
+15 pts
+Something to play with, find, or discover · Motion, sound or copy with care and timing · A moment people would screenshot
+Accessibility & performance
+15 pts
+Keyboard and screen reader friendly · Respects reduced motion and has readable contrast · Loads fast on a slow connection
+Ties go first to Weirdness & originality, then to Helpfulness while lost.
+
+Optional side quests
+Build conditions
+
+House rules
+Build solo or with up to two teammates. Each person registers with their own account and belongs to one team. Use the join code in your workspace to team up.
+Plan, sketch and set up tools before kickoff. Create the submitted design and code during the sprint. Any web stack is welcome. Credit open-source assets and disclose AI assistance.
+Keep the experience kind and safe for visitors. Hateful, explicit, gory or harmful content, malware, trackers, crypto miners and pop-up traps are prohibited.
+Judges’ decisions are final. Organizers may disqualify entries that break the rules.
+Delivery instructions
+
+Hand it in
+Submissions open 30 November at 05:17 IST and close at 17:17 IST that day. Submit once per team. Any teammate can update the entry until the deadline.
+
+Your public live site and one broken URL on the same site
+A public repository with a README explaining how to run the project
+A short story about your theme, the idea, and how you built it
+The AI tools you used and what each helped with, or a statement that you used none
+You can also include a 60-second screen recording.
+
+Open submission workspace ↗
+After the sprint
+
+Results & prizes
+The top three teams receive ₹50,000, ₹25,000 and ₹10,000 respectively, plus winner certificates. First place enters the hall of fame. Every valid submission earns a participation certificate.
+
+The event also includes a ₹4 lakh pool of .cv domains for participants. Results will be published in December on the 404 Hackathon event page.
