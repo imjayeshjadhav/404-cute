@@ -4,7 +4,8 @@
 
 Every address on this site that doesn't exist ends at **Jayesh's dead letter desk**, with a real HTTP 404. There, the address you asked for becomes a **gali** (a lane): every real page of the site is a house, the part of your address that doesn't exist is an empty plot, and your letter's own door is still standing in it. You walk the lane, knock on doors, peek through brass letterboxes, and hand the letter to the house that takes it. The delivery ends with directions home.
 
-- **Broken URL to try:** `/letters/to-the-old-greenhouse` (or any address you make up)
+- **Live site:** https://404-cute-jjayeshhz.vercel.app/
+- **Broken URL to try:** https://404-cute-jjayeshhz.vercel.app/letters/to-the-old-greenhouse (or any address you make up)
 - **Status:** every unknown path, at any depth, returns a real **HTTP 404**, including `/ghost/` with a trailing slash
 
 ## Run it
@@ -33,11 +34,13 @@ curl -I http://localhost:3000/parcels                          # HTTP/1.1 200 OK
 
 ## Deploy
 
-Built for **Vercel** with no extra configuration: import the repository and deploy. Unmatched routes are rendered by `app/not-found.tsx`, which Next.js serves with a 404 status on direct requests and on reload. After deploying, run the whole test suite against the live site:
+Deployed on **Vercel** at https://404-cute-jjayeshhz.vercel.app/ with no extra configuration (no `vercel.json`, no rewrites): every push to `main` redeploys. Unmatched routes are rendered by `app/not-found.tsx`, which Next.js serves with a 404 status on direct requests and on reload. After deploying, run the whole test suite against the live site:
 
 ```bash
-BASE_URL=https://your-site.vercel.app npm run test:e2e
+BASE_URL=https://404-cute-jjayeshhz.vercel.app npm run test:e2e
 ```
+
+Note: Vercel's own edge firewall answers a few attack-probe paths before the app sees them: `/wp-admin` and `/index.php` get **403**, and a malformed address like `/%zz` gets **400**. Locally (and for every ordinary missing address on the live site) the app returns its 404 page. Those three are host rules, configurable in the Vercel dashboard, not in this code.
 
 Optionally set `NEXT_PUBLIC_SITE_URL` so shared links carry the right preview image.
 
@@ -66,11 +69,29 @@ Optionally set `NEXT_PUBLIC_SITE_URL` so shared links carry the right preview im
 
 1. *First visit:* discover the gali, find the house, deliver the letter.
 2. *Second visit (a new tab):* Jayesh remembers you. Addresses you lost before stand at the far end as ghost houses, houses you knocked on are lit, and the letterboxes glint to teach peeking.
-3. *Third visit:* the lamps are lit, and your whole **mohalla** (neighbourhood) of lost addresses appears. You can get a postcard of it.
+3. *Third visit:* the lamps are lit along the lane, and your whole **mohalla** (neighbourhood) of lost addresses appears under "More ways home". You can get a postcard of it.
 
 Visits count once per tab, so reloading doesn't use them up. If storage is blocked or cleared, everything still works.
 
 **The rest of the site** is the same lane, each page with its own interaction: `/` (draw the gali for any address, live), `/parcels` (seed shelf and a planter where plants grow in real time), `/rates` (a brass balance and price board with real sums, weight limit and refused items), `/staff` (a rota driven by your own clock: whoever is off shift is asleep), `/stamps` (your mohalla), `/credits` (a receipt).
+
+## The story: the letter for the Old Greenhouse
+
+An optional, short adventure that runs through the whole site and ends back in a gali. It never blocks anyone: every page works on its own, a visitor who only wants to get home never sees a pop-up on the 404, and "Just looking around" in the guide turns the story off.
+
+1. **The letter comes back.** On the front counter, Jayesh has a letter for the Old Greenhouse, addressed to its old address. Walk it down that address's gali (`/letters/to-the-old-greenhouse`, a real 404) and hand it to the house the engine suggests: Ashwini hands it back. *It moved, with no forwarding address.*
+2. **Three staff, three lines of the new address**, each one a small puzzle on a real page:
+   - **Your Mohalla** (Tanuja): her register is smudged. Her riddle, "the lane that smells sweet after dark", picks one of three lanes. *Chameli Gali* (jasmine).
+   - **Seeds & Parcels** (Ashwini): plant the "Old greenhouse tomato". When it sprouts (six real seconds) its label says where it grew up. *No. 12.*
+   - **Postal Rates** (Veena): she only reads the PIN off her book when the balance shows exactly seven tolas, using the real price board. *PIN 404 007.*
+3. **Write the address on the envelope** at the front counter. Wrong lines get a kind hint naming who knows them.
+4. **A new gali.** The envelope takes you to `/chameli-gali/12/404007`, another real 404, built from what you wrote. The Old Greenhouse stands lit at the end of the lane. Walk, knock, peek, and hand the letter over. All four staff come: whoever is on shift speaks, whoever is asleep has left a note. The receipt of your shift is on `/credits`.
+
+**Who guides you depends on the shift**, by your own clock (the rota on `/staff`): Tanuja 06:00-14:00, Ashwini 10:00-18:00, Veena 14:00-22:00, Jayesh 18:00-06:00. The guide in the bottom-right corner is the page's owner if they are on shift, otherwise whoever clocked on last; on a 404 the person walking the gali and the corner guide are always the same person. Off-shift staff are drawn asleep and leave a note on their desk instead. The guide answers three questions only: *Where am I? What can I do here? What next?*
+
+**Side quests:** it knows the way back (the engine's suggestion, with its reason), sound with a visible mute (off by default), a hidden secret (knock three times on your letter's own empty door), and the 404 in three languages (English, हिन्दी, मराठी, without JavaScript).
+
+The story's logic is a pure, unit-tested model (`lib/journey-model.ts`), every line the staff say is in one file (`lib/story.ts`), and progress lives only in this browser (`localStorage`, with an in-memory fallback when storage is blocked).
 
 ## How the 404 works
 
@@ -107,6 +128,8 @@ app/
   api/postcard/route.tsx   Postcards (PNG): one letter, or your mohalla
 components/
   street/                  StreetScene (the walk), Doorstep, TownView, HouseSvg, StreetDirectory
+  story/                   The guide (GuideButton, GuidePanel), the chapters (RegisterEntry, HouseClue,
+                           Envelope, Prologue), the finale (GreenhouseDelivered), the receipt
   art/                     Guide (Jayesh), Cast (the other three), Stamp, Postmark
   parcels/ rates/ staff/   The interactive parts of those pages
   site/                    Header, footer, landing pieces
@@ -114,7 +137,9 @@ lib/
   sections.ts              Every real page and what is really on it (single source of truth)
   street/                  The engine: kinds.ts (reading an address), plan.ts (the gali), house.ts (drawing)
   data/                    Packets, rates, staff and shifts
-  guide.ts                 Everything Jayesh says
+  guide.ts                 What the gali's speaker says about your address
+  journey-model.ts         The story's logic: tasks, clues, the envelope check, what's next (pure)
+  story.ts, shift.ts       Every line the four staff say; who is on shift and who guides you
   sorter.ts                Address cleaning, fuzzy matching, PIN codes
   town-model.ts, garden.ts Pure models for the mohalla and the planter
   limits.ts, postcard.ts   Rate limiting, concurrency gate, postcard validation
@@ -129,10 +154,10 @@ proxy.ts                   Passes the requested path to the 404 page
 npm run test:unit                    # the engine, houses, data, storage models, limits, postcard validation
 npm run build && npm run test:e2e    # browser suites against the production build
 BASE_URL=https://your-site.vercel.app npm run test:e2e   # the same suites against a deployed site
-SUITE=bench npm run test:e2e         # one suite: bench | features | defects | a11y
+SUITE=bench npm run test:e2e         # one suite: bench | features | defects | a11y | story | perf
 ```
 
-The browser tests need Chrome, Chromium or Edge installed (set `BROWSER_PATH` if it isn't found). `e2e/bench.mjs` is the judge's bench test (status codes, the whole delivery by mouse, keyboard and touch, phone layout), `features.mjs` covers the gali's behaviours and every inner page, `defects.mjs` keeps the audit's defects fixed, and `a11y.mjs` runs axe-core on every page and state plus a throttled-network load.
+The browser tests need Chrome, Chromium or Edge installed (set `BROWSER_PATH` if it isn't found). `e2e/bench.mjs` is the judge's bench test (status codes, the whole delivery by mouse, keyboard and touch, phone layout), `features.mjs` covers the gali's behaviours and every inner page, `defects.mjs` keeps the audit's defects fixed, `a11y.mjs` runs axe-core on every page and state plus a throttled-network load, `story.mjs` plays the whole story by keyboard (and the guide at four times of day, on a phone and a laptop), and `perf.mjs` measures idle work, knock latency and JavaScript size on a 4x slower CPU. `tests/unit/routing.test.ts` fails if a catch-all route or a rewrite ever appears.
 
 ## Accessibility and performance
 
@@ -140,6 +165,7 @@ The browser tests need Chrome, Chromium or Edge installed (set `BROWSER_PATH` if
 - The gali is a roving-tabindex group: Tab enters it once, arrows walk, Enter knocks, `P` peeks, Escape steps back. Everything Jayesh says is announced through a polite live region.
 - `prefers-reduced-motion` removes the walking, bobbing and glinting; the walker simply appears at each door.
 - Sound is synthesised, off by default, with a visible toggle.
+- Performance, measured on a production build with the CPU slowed 4x (`SUITE=perf`): a 404 at rest does about 30 ms of main-thread work in 3 s (the first version did about 1,100 ms); the slowest knock or step is about 70 ms with no long tasks; about 210 KB of compressed JavaScript per page; the whole 404 is about 360 KB on a slow 3G connection. Only the door you stand at animates, and only a few times.
 - Fonts are self-hosted by `next/font`. Houses and characters are hand-written SVG, so there are no image files, and nothing tracks anyone.
 
 See [STORY.md](STORY.md) for the project story, credits and AI disclosure.

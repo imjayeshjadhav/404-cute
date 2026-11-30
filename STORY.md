@@ -18,7 +18,9 @@ What makes it ours:
 - **The doors tell the truth.** What a house says when you knock is what its real page says, from one shared source, and a test checks they agree. When Jayesh claims a word matches a page, he quotes the string that really appears there.
 - **It is honest when it can't read.** An address like `/asdfgh` is "smudged beyond reading": no guess is faked, and any house can take the letter.
 - **It remembers, a little.** Your second visit shows the addresses you lost before as ghost houses at the end of the lane, and your third lights the lamps and gathers every lost address into your own *mohalla* (neighbourhood), which you can turn into a postcard. All of it lives only in your browser, and nothing depends on it.
-- Someone who skips all of it still gets, in plain server-rendered words, what happened and where to go, plus a text directory of every door.
+- Someone who skips all of it still gets, in plain server-rendered words (also in Hindi and Marathi), what happened and where to go, plus a text directory of every door under "More ways home".
+
+**And a short story to play, if you want it: the letter for the Old Greenhouse.** The demo letter is addressed to the Old Greenhouse's old address. You walk it down that gali and it comes back: *it moved, with no forwarding address.* Four staff run the post office in shifts (Tanuja from 06:00, Ashwini from 10:00, Veena from 14:00, Jayesh from 18:00, by your own clock), and three of them each hold one line of the new address, behind a small puzzle on their page: Tanuja's riddle in the register at Your Mohalla gives the lane, Ashwini's tomato gives the house number when it sprouts, and Veena reads the PIN only when her balance shows exactly seven tolas. You write the address on the envelope, and it becomes a brand-new gali (another real 404) with the Old Greenhouse lit at the end. You knock, peek, and hand the letter over; whoever is on shift says something, and whoever is asleep has left a note. Whoever is on shift is also the one guiding you, in the bottom-right corner and in the gali, so there is always one voice.
 
 ## Art direction
 
@@ -26,12 +28,14 @@ Strawberry-ink linework on butter paper, scalloped stamps, pencilled addresses a
 
 ## How we built it
 
-Next.js 16 (App Router) with TypeScript, Tailwind CSS 4 and Motion. One app, no separate backend:
+Next.js 16 (App Router) with TypeScript and Tailwind CSS 4. One app, no separate backend, no database:
 
 - The 404 page is a server component that reads the requested path (passed on by `proxy.ts`), runs the street engine, and renders the lane, the explanation and the directory into the first HTML.
 - The engine (`lib/street/`) is pure and unit tested; the walking, knocking and peeking are a code-split client component.
 - Two route handlers provide the sorting API and the postcards. The postcard route validates its input, shows characters its fonts can't draw as escapes instead of crashing, caches, and is rate limited.
-- Browser tests (puppeteer-core and axe-core) drive the real production build.
+- The story is a pure, unit-tested model (`lib/journey-model.ts`) with every line of dialogue in one file (`lib/story.ts`); progress is kept only in the visitor's browser.
+- We measured before optimising: the first version kept a phone's CPU busy on an idle 404 (about 1.1 s of work every 3 s, CPU slowed 4x), because every house's letterbox and lamp animated forever. Now only the door you stand at animates, a few times; the animation library was removed; a knock re-renders only the doors that changed. An idle 404 now does about 30 ms of work in 3 s, and no step of the walk takes longer than about 70 ms.
+- Browser tests (puppeteer-core and axe-core) drive the real production build, and the same suites run against the live site.
 
 ## Credits
 
@@ -42,11 +46,10 @@ Next.js 16 (App Router) with TypeScript, Tailwind CSS 4 and Motion. One app, no 
 | Gochi Hand | Huerta Tipográfica | SIL OFL 1.1 |
 | Kalam | Indian Type Foundry | SIL OFL 1.1 |
 | Next.js / React | Vercel / Meta | MIT |
-| Motion | Motion Division | MIT |
 | Tailwind CSS | Tailwind Labs | MIT |
 | puppeteer-core, axe-core, tsx (tests only) | their authors | Apache-2.0, MPL-2.0, MIT |
 
-All illustrations and sounds were made for this project. No stock images, audio files or trackers.
+All illustrations and sounds were made for this project. No stock images, audio files or trackers. (An early version used the Motion animation library; it was removed.)
 
 ## AI disclosure
 
@@ -54,7 +57,10 @@ We used **Claude Code (Anthropic)** as a design partner and pair programmer. It 
 - concept options and the choice of the Street of Doors;
 - design direction;
 - writing the Next.js code, the street engine, the SVG illustrations and the copy;
-- the unit and browser tests, and auditing the build against the judging rubric.
+- the story game (the plot, the four staff's lines, the puzzles), the Hindi and Marathi text on the 404;
+- the unit and browser tests, performance measurement, and auditing the build against the judging rubric.
+
+The model used was Claude Opus (Anthropic), through Claude Code in VS Code. The Hindi and Marathi lines should be checked by a native reader before submitting.
 
 The team chose the concept and the Indian setting, directed and reviewed the work, and is responsible for the result. No AI-generated images or audio are used.
 
