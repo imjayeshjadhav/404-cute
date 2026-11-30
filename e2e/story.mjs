@@ -264,7 +264,7 @@ export async function story(base) {
 
     // ---- Other 404s carry no story prompt; the way home stays the point.
     {
-      const { page, ctx } = await visitor(browser, base, "/wp-admin/x", { hour: 21 });
+      const { page, ctx } = await visitor(browser, base, "/old-blog/2019/post-7", { hour: 21 });
       await page.click('[data-gali] li.slot[data-house="counter"] button');
       await sleep(400);
       await page.click('[data-dock] button[aria-label="Hand the letter over"]');
