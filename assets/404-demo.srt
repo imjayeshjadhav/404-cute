@@ -1,0 +1,32 @@
+1
+00:00:00,300 --> 00:00:10,910
+This is Chhota Dak Ghar, my pocket post office, built for the four oh four hackathon. This address does not exist, and the server answers with a real four oh four.
+
+2
+00:00:11,422 --> 00:00:19,242
+Your missing address becomes a lane. Every real page is a house, and your letter's own door is still standing in the empty plot.
+
+3
+00:00:19,748 --> 00:00:23,368
+Knock on a door, and it tells you what the real page is.
+
+4
+00:00:23,869 --> 00:00:30,279
+Wrong house? Whoever is on shift, here Ashwini, tells you which way to go, and why.
+
+5
+00:00:30,783 --> 00:00:34,793
+Peek through the brass letterbox to read the page's own first line.
+
+6
+00:00:35,297 --> 00:00:39,357
+The right house takes the letter, and one slip shows the way home.
+
+7
+00:00:39,858 --> 00:00:46,868
+There is also a short story: the Old Greenhouse has moved, and three staff each hold one line of its new address.
+
+8
+00:00:47,376 --> 00:00:57,436
+I built it with Next.js, and it works without JavaScript. I used ChatGPT for ideas and Claude Code to build it. Thank you for watching.
+
