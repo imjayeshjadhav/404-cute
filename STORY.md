@@ -6,7 +6,7 @@
 
 ## The idea
 
-A 404 page is a letter that couldn't be delivered, so we built the little post office it comes back to: **Chhota Dak Ghar** (Hindi for "the little post office"), on Gali No. 404, in an Indian town of narrow lanes, jharokhas, marigold garlands and chai.
+A 404 page is a letter that couldn't be delivered, so I built the little post office it comes back to: **Chhota Dak Ghar** (Hindi for "the little post office"), on Gali No. 404, in an Indian town of narrow lanes, jharokhas, marigold garlands and chai.
 
 The guide is **Jayesh**, a star-nosed mole and the night-shift *dakiya* (postman). Star-nosed moles can barely see; they read the world with the pink feelers on their noses. That gave Jayesh his job and his voice: he reads addresses *by nose*, which is exactly what a 404 page should do with a mistyped URL.
 
@@ -26,7 +26,7 @@ What makes it ours:
 
 Strawberry-ink linework on butter paper, scalloped stamps, pencilled addresses and airmail stripes, as the brief asks. Everything is hand-written SVG and CSS: the houses (tiled roofs, chhatri domes, haveli parapets, jharokhas, toran, diyas and rangoli on the doorstep) are generated from numbers, the perforations are a CSS mask, the paper grain is an SVG noise filter, and the sounds are synthesised. Type: Young Serif for headings, Atkinson Hyperlegible for reading, Gochi Hand for anything pencilled, and Kalam for the Hindi signage.
 
-## How we built it
+## How I built it
 
 Next.js 16 (App Router) with TypeScript and Tailwind CSS 4. One app, no separate backend, no database:
 
@@ -34,7 +34,7 @@ Next.js 16 (App Router) with TypeScript and Tailwind CSS 4. One app, no separate
 - The engine (`lib/street/`) is pure and unit tested; the walking, knocking and peeking are a code-split client component.
 - Two route handlers provide the sorting API and the postcards. The postcard route validates its input, shows characters its fonts can't draw as escapes instead of crashing, caches, and is rate limited.
 - The story is a pure, unit-tested model (`lib/journey-model.ts`) with every line of dialogue in one file (`lib/story.ts`); progress is kept only in the visitor's browser.
-- We measured before optimising: the first version kept a phone's CPU busy on an idle 404 (about 1.1 s of work every 3 s, CPU slowed 4x), because every house's letterbox and lamp animated forever. Now only the door you stand at animates, a few times; the animation library was removed; a knock re-renders only the doors that changed. An idle 404 now does about 30 ms of work in 3 s, and no step of the walk takes longer than about 70 ms.
+- I measured before optimising: the first version kept a phone's CPU busy on an idle 404 (about 1.1 s of work every 3 s, CPU slowed 4x), because every house's letterbox and lamp animated forever. Now only the door you stand at animates, a few times; the animation library was removed; a knock re-renders only the doors that changed. An idle 404 now does about 30 ms of work in 3 s, and no step of the walk takes longer than about 70 ms.
 - Browser tests (puppeteer-core and axe-core) drive the real production build, and the same suites run against the live site.
 
 ## Credits
@@ -53,23 +53,36 @@ All illustrations and sounds were made for this project. No stock images, audio 
 
 ## AI disclosure
 
-We used **Claude Code (Anthropic)** as a design partner and pair programmer. It helped with:
-- concept options and the choice of the Street of Doors;
-- design direction;
-- writing the Next.js code, the street engine, the SVG illustrations and the copy;
-- the story game (the plot, the four staff's lines, the puzzles), the Hindi and Marathi text on the 404;
-- the unit and browser tests, performance measurement, and auditing the build against the judging rubric.
+I used three AI tools. Each had a different job, and I made the decisions.
 
-The model used was Claude Opus (Anthropic), through Claude Code in VS Code. The Hindi and Marathi lines should be checked by a native reader before submitting.
+**1. ChatGPT (OpenAI): ideation and prompt support**
+- Brainstormed early directions for the "Pocket Post Office" theme.
+- Helped me write and sharpen the prompts I then gave to Claude Code, so the requests were specific and testable.
 
-The team chose the concept and the Indian setting, directed and reviewed the work, and is responsible for the result. No AI-generated images or audio are used.
+**2. Claude Code with Claude Opus: exploring and planning**
+- Explored concept options and helped me choose the "Street of Doors" idea: the missing URL becomes a lane of houses.
+- Planned the architecture: a pure street engine separate from the UI, how the 404 returns a real status, and how the story game would work.
+- Planned the design direction (strawberry ink, butter paper, Indian town setting) and audited the finished build against the judging rubric.
+
+**3. Claude Code with Claude Sonnet 5.5: deterministic implementation**
+- Wrote the Next.js 16 and TypeScript code: the street engine, `proxy.ts`, the route handlers, and the rate limiting and hardening.
+- Wrote the hand-made SVG houses and characters, the copy, the story game's dialogue and puzzles, and the Hindi and Marathi text on the 404.
+- Wrote the unit tests and the puppeteer and axe-core browser tests, and ran the performance measurements and fixes.
+
+**What was human:**
+- I chose the concept and the Indian setting.
+- I named the cast and made the deploy decisions.
+- I reviewed and directed all AI output, and I'm responsible for the result.
+- No AI-generated images or audio are used. Every illustration and sound is made from code.
+
+The Hindi and Marathi lines should be checked by a native reader before submitting.
 
 ## Who did what
 
 | Work | Done by | Tools |
 | --- | --- | --- |
-| Concept choice, the Indian setting and the cast's names, deploy decisions | Team | none |
-| Design system, engine, code, illustrations, copy | Team with Claude Code | Claude Code |
-| Testing (status codes, keyboard, touch, phone, reduced motion, accessibility, hardening) | Team with Claude Code | curl, puppeteer-core, axe-core |
-
-*Edit this table so it reflects your team's actual contributions before submitting.*
+| Concept choice, the Indian setting and the cast's names, deploy decisions | Me | none |
+| Ideation and prompt writing | Me with ChatGPT | ChatGPT |
+| Exploring and planning (concept, architecture, design direction, rubric audit) | Me with Claude Code | Claude Opus |
+| Design system, engine, code, illustrations, copy | Me with Claude Code | Claude Sonnet 5.5 |
+| Testing (status codes, keyboard, touch, phone, reduced motion, accessibility, hardening) | Me with Claude Code | Claude Sonnet 5.5, curl, puppeteer-core, axe-core |
