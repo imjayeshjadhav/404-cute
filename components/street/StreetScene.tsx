@@ -6,17 +6,19 @@ import { SECTION_BY_ID } from "@/lib/sections";
 import { formatPin } from "@/lib/sorter";
 import { withGhosts, type PlanHouse, type StreetPlan } from "@/lib/street/plan";
 import { arriveAtLine, arrivalLine, deliveredLine, kindLine, nudgeLine, peekHint, whyLine } from "@/lib/guide";
-import { SECRET_NOTE } from "@/lib/story";
+import { GREENHOUSE, NAME, SECRET_NOTE, intro } from "@/lib/story";
 import { knownIds, ghostsFor, type TownEntry } from "@/lib/town-model";
 import { recordDelivery, recordKnock, recordLost } from "@/lib/town";
 import { recordVisit, setSoundPref } from "@/lib/keepsakes";
 import { completeTask, openGuide } from "@/lib/journey";
-import { useReducedMotion, useSound, useTown, useVisits } from "@/lib/hooks";
+import { isStoryLetter } from "@/lib/journey-model";
+import { useHour, useReducedMotion, useSound, useTown, useVisits } from "@/lib/hooks";
+import { leadGuide } from "@/lib/shift";
+import { StaffFace } from "@/components/story/StaffFace";
 import { playBell, playKnock, playRattle, playRustle, playThunk } from "@/lib/sound";
 import { Guide, type GuideMood } from "@/components/art/Guide";
 import { HouseArt } from "./HouseSvg";
 import { Doorstep } from "./Doorstep";
-import { TownTeaser } from "./TownView";
 
 /** How long the walker takes between doors (CSS transition, so it runs off the main thread). */
 const WALK_MS = 520;
@@ -29,6 +31,7 @@ function scrollIntoViewIfNeeded(el: HTMLElement | null, smooth: boolean) {
 }
 
 function slotLabel(h: PlanHouse, known: boolean): string {
+  if (h.type === "lot" && h.lot?.greenhouse) return `Number ${h.plate}, the Old Greenhouse, lit up. It takes the letter.`;
   if (h.type === "lot" && h.lot?.letterDoor) return `Number ${h.plate}, your letter's door, ${h.lot.prefix}. An empty plot with a door still standing.`;
   if (h.type === "lot") return `Number ${h.plate}, ${h.lot?.collapsed ? `${h.lot.collapsed} more empty plots` : `an empty plot at ${h.lot?.prefix}`}.`;
   if (h.type === "ghost") return `Number ${h.plate}, a ghost house for the address ${h.label}, which you lost earlier.`;
@@ -68,6 +71,7 @@ const Slot = memo(function Slot({ house: h, plan, selected, open, delivered, kno
       data-delivered={delivered}
       data-known={known}
       data-hint={hint}
+      data-greenhouse={h.lot?.greenhouse || undefined}
     >
       <button
         type="button"
@@ -92,7 +96,7 @@ const Slot = memo(function Slot({ house: h, plan, selected, open, delivered, kno
         </span>
         <span className="slot-plate" aria-hidden="true">{h.plate}</span>
         <span className="slot-name" aria-hidden="true">
-          {h.type === "lot" ? (h.lot?.collapsed ? h.label : h.lot?.prefix) : h.type === "ghost" ? h.label : (SECTION_BY_ID[h.sectionId!]?.label ?? h.label)}
+          {h.lot?.greenhouse ? "Old Greenhouse" : h.type === "lot" ? (h.lot?.collapsed ? h.label : h.lot?.prefix) : h.type === "ghost" ? h.label : (SECTION_BY_ID[h.sectionId!]?.label ?? h.label)}
         </span>
         {letterDoor && (
           <span className="slot-pin" aria-hidden="true">
@@ -119,6 +123,9 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
   const visits = useVisits();
   const town = useTown();
   const sound = useSound();
+  // One voice on a 404: whoever is on shift walks the gali, and the corner guide is the same person.
+  const hour = useHour();
+  const speaker = leadGuide("gali", hour < 0 ? 20 : hour);
 
   // Remember this address (browser only; the experience never depends on it).
   useEffect(() => {
@@ -141,7 +148,8 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
   const houses = useMemo(() => withGhosts(plan, ghosts), [plan, ghosts]);
   const night = visits >= 3 || town.length >= 3;
 
-  const [selectedId, setSelectedId] = useState(plan.houses[plan.lostIndex].id);
+  // On the greenhouse's lane, start at the corner and walk to the lit house; elsewhere, at the letter's door.
+  const [selectedId, setSelectedId] = useState(plan.greenhouse ? plan.houses[0].id : plan.houses[plan.lostIndex].id);
   const [knockedId, setKnockedId] = useState<string | null>(null);
   const [peekId, setPeekId] = useState<string | null>(null);
   const [delivered, setDelivered] = useState<string | null>(null);
@@ -239,7 +247,7 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
       setNudge(null);
       sfx(playKnock);
       if (house.sectionId) recordKnock(plan.address, house.sectionId);
-      if (house.type === "lot" && house.lot?.letterDoor) {
+      if (house.type === "lot" && house.lot?.letterDoor && !house.lot.greenhouse) {
         letterKnocks.current += 1;
         if (letterKnocks.current === 3) {
           setSaid(SECRET_NOTE);
@@ -298,7 +306,24 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
   };
 
   const handOver = () => {
-    if (delivered || (selected.type !== "real" && selected.type !== "counter") || !selected.sectionId) return;
+    if (delivered) return;
+    // The finale: on the Old Greenhouse's new lane, only the greenhouse takes the letter.
+    if (plan.greenhouse) {
+      if (!selected.lot?.greenhouse) {
+        setNudge(GREENHOUSE.nudge);
+        sfx(playRattle);
+        return;
+      }
+      setNudge(null);
+      setDelivered(selected.id);
+      setKnockedId(selected.id);
+      if (!reduce) setFly((f) => ({ key: (f?.key ?? 0) + 1, x: walkerX.current }));
+      setSaid("Delivered home. Listen: the whole lane smells of jasmine.");
+      completeTask("finished");
+      window.setTimeout(() => sfx(playThunk), reduce ? 0 : 450);
+      return;
+    }
+    if ((selected.type !== "real" && selected.type !== "counter") || !selected.sectionId) return;
     const dest = plan.destination;
     if (dest.confident && selected.sectionId !== dest.sectionId) {
       setNudge(nudgeLine(selected, plan, houses));
@@ -311,7 +336,8 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
     if (!reduce) setFly((f) => ({ key: (f?.key ?? 0) + 1, x: walkerX.current }));
     setSaid(deliveredLine(selected, plan));
     recordDelivery(plan.address, selected.sectionId);
-    completeTask("delivered", { deliveredTo: selected.sectionId });
+    // Only the Old Greenhouse's letter is part of the story (it comes back: it moved).
+    if (isStoryLetter(plan.address)) completeTask("delivered", { deliveredTo: selected.sectionId });
     window.setTimeout(() => sfx(playThunk), reduce ? 0 : 450);
   };
 
@@ -359,12 +385,13 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
     if (next) playBell();
   };
 
-  const line = said ?? arrivalLine(visits, plan, ghosts.length);
+  const line = said ?? arrivalLine(visits, plan, ghosts.length, intro(speaker));
   const mood: GuideMood = delivered ? "happy" : nudge ? "worried" : knockedId || peekId ? "thinking" : "idle";
   const hint = visits >= 2;
   const dest = plan.destination;
   const destSection = SECTION_BY_ID[dest.sectionId];
   const real = selected.type === "real" || selected.type === "counter";
+  const greenhouseDoor = Boolean(selected.lot?.greenhouse);
   const selectedSection = selected.sectionId ? SECTION_BY_ID[selected.sectionId] : null;
   const isKnocked = knockedId === selected.id;
   const isPeeked = peekId === selected.id;
@@ -378,16 +405,16 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
 
           <div className="flex items-end gap-2 sm:gap-4">
             <div className="w-14 shrink-0 sm:w-28">
-              <Guide mood={mood} title="Jayesh, a star-nosed mole in an airmail cap" />
+              {speaker === "jayesh" ? <Guide mood={mood} title="Jayesh, a star-nosed mole in an airmail cap" /> : <StaffFace id={speaker} title={`${NAME[speaker]}, on shift now`} />}
             </div>
             <div className="paper relative mb-3 min-h-14 flex-1 rounded-2xl rounded-bl-sm px-3 py-2 sm:min-h-16 sm:px-4 sm:py-3">
               <span aria-hidden="true" className="absolute -left-2 bottom-3 h-4 w-4 rotate-45 border-b-[1.5px] border-l-[1.5px] border-soil/25 bg-cream" />
               <p key={delivered ? "delivered" : line} className="bubble-line font-hand text-lg leading-snug text-graphite sm:text-[1.35rem]">
-                {delivered ? "Go well, and mind the step on your way out." : line}
+                {delivered ? (plan.greenhouse ? line : "Go well, and mind the step on your way out.") : line}
               </p>
               {/* Screen readers hear every line, and every nudge. */}
               <p className="sr-only" role="status" aria-live="polite">
-                {nudge ?? said ?? arrivalLine(visits, plan, ghosts.length)}
+                {nudge ?? said ?? arrivalLine(visits, plan, ghosts.length, intro(speaker))}
                 {hint && !said ? ` ${peekHint(visits)}` : ""}
               </p>
             </div>
@@ -416,7 +443,7 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
                   ))}
                 </ul>
                 <div ref={walkerRef} style={{ opacity: 0 }} className="walker" aria-hidden="true">
-                  <Guide mood={mood} className="walker-art" />
+                  {speaker === "jayesh" ? <Guide mood={mood} className="walker-art" /> : <StaffFace id={speaker} className="walker-art" />}
                   <span className="walker-letter" />
                 </div>
                 {fly && (
@@ -461,12 +488,12 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
               </button>
 
               <div className="dock-main">
-                {!delivered && (!isKnocked || selected.id === letterId) && (
+                {!delivered && (!isKnocked || (selected.id === letterId && !greenhouseDoor)) && (
                   <button type="button" className="btn btn-ink" onClick={() => knock(selected)}>
                     {isKnocked ? "Knock again" : "Knock"}
                   </button>
                 )}
-                {!delivered && real && isKnocked && (
+                {!delivered && (real || greenhouseDoor) && isKnocked && (
                   <button type="button" className="btn btn-ink" onClick={handOver} aria-label="Hand the letter over">
                     <span className="sm:hidden">Hand over</span>
                     <span className="hidden sm:inline">Hand the letter over</span>
@@ -479,7 +506,7 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
                   </button>
                 )}
                 {real && isKnocked && selectedSection && (
-                  <Link href={selectedSection.href} className="btn btn-paper" aria-label={`Go to ${selectedSection.label}`}>
+                  <Link href={selectedSection.href} className="btn btn-paper dock-goto" aria-label={`Go to ${selectedSection.label}`}>
                     <span className="sm:hidden">Go to {selectedSection.short}</span>
                     <span className="hidden sm:inline">Go to {selectedSection.label}</span>
                   </Link>
@@ -519,7 +546,6 @@ export function StreetScene({ plan }: { plan: StreetPlan }) {
             {kindLine(plan.primary, plan)}{" "}
             {dest.confident ? `The nearest house is ${destSection.label}. ${whyLine(dest)}` : "No house stands out, so knock on whatever sounds like what you were after."}
           </p>
-          {night && <TownTeaser entries={town} />}
         </section>
   );
 }

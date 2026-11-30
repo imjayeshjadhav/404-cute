@@ -34,8 +34,12 @@ export function explainGuess(outcome: SortOutcome): string {
   return `“${word}” sounds like ${section.label} to me.`;
 }
 
-/** What Jayesh says on arrival, by visit number and by how readable the address is. */
-export function arrivalLine(visits: number, plan: StreetPlan, ghosts: number): string {
+/**
+ * What the person on shift says on arrival, by visit number and by how readable
+ * the address is. `intro` is how they introduce themselves ("I'm Tanuja, ...").
+ */
+export function arrivalLine(visits: number, plan: StreetPlan, ghosts: number, intro = "I'm Jayesh, the night-shift dakiya."): string {
+  if (plan.greenhouse) return `${intro} Chameli Gali! The lit house at the end is the Old Greenhouse. Walk there, knock, and hand the letter over.`;
   const readable = plan.destination.confident;
   const door = "That door at the end is your address.";
   if (visits >= 3) {
@@ -50,8 +54,8 @@ export function arrivalLine(visits: number, plan: StreetPlan, ghosts: number): s
       : `You again! The gali remembers you.${memory} I can't read this plate, so try the letterbox on a few doors.`;
   }
   return readable
-    ? `Namaste! I'm Jayesh, the night-shift dakiya. ${door} Nobody's home. Walk with me and knock on a few doors: someone will know where it went.`
-    : "Namaste! I'm Jayesh, the night-shift dakiya. This address is too smudged for me to read. Walk with me and knock on whatever sounds like what you were after.";
+    ? `Namaste! ${intro} ${door} Nobody's home. Walk with me and knock on a few doors: someone will know where it went.`
+    : `Namaste! ${intro} This address is too smudged for me to read. Walk with me and knock on whatever sounds like what you were after.`;
 }
 
 export function arriveAtLine(house: PlanHouse, plan: StreetPlan): string {

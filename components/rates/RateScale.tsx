@@ -4,7 +4,7 @@ import { useState } from "react";
 import { EXPRESS_FEE, MAX_QTY, MAX_TOLAS, RATES, formatAnnas, quote } from "@/lib/data/rates";
 import { completeTask } from "@/lib/journey";
 import { useStory } from "@/lib/hooks";
-import { CLUE_TEXT, isDone } from "@/lib/journey-model";
+import { CLUE_TEXT, PIN_TOLAS, isDone } from "@/lib/journey-model";
 import { Says } from "@/components/story/Says";
 
 /** The brass balance: the left pan holds your parcel and sinks as it gets heavier. */
@@ -51,7 +51,7 @@ export function RateScale() {
   const [qty, setQty] = useState<Record<string, number>>({ "moved-letter": 1 });
   const [refusal, setRefusal] = useState("");
   const story = useStory();
-  const paid = isDone(story, "paid");
+  const found = isDone(story, "pin");
   const [express, setExpress] = useState(false);
   const lines = Object.entries(qty).map(([id, n]) => ({ id, qty: n }));
   const q = quote(lines, express);
@@ -144,43 +144,56 @@ export function RateScale() {
           )}
         </div>
 
-        {/* The story's third clue: Veena stamps the greenhouse letter, and the PIN is on the chit. */}
-        <div className="mt-4" aria-live="polite" data-postage>
-          {paid ? (
-            <div className="chit" data-chit>
-              <p className="font-hand text-xl text-ink">Postage chit, stamped by Veena</p>
-              <p>
-                Paid: <strong>{story.postage ? formatAnnas(story.postage) : "free (a letter to a page that moved)"}</strong>
-              </p>
-              <p>
-                For: the Old Greenhouse, <strong className="font-hand text-xl text-wine">{CLUE_TEXT.pin}</strong>
-              </p>
-            </div>
-          ) : (
-            <>
-              <button
-                type="button"
-                id="pay-postage"
-                className="btn btn-ink"
-                onClick={() => {
-                  if (q.lines.length === 0) setRefusal("Put the letter on the balance first. Use the + by “Letter to a page that moved”.");
-                  else if (!q.ok) setRefusal(`I can't stamp that. ${q.problems[0]}`);
-                  else {
-                    setRefusal("");
-                    completeTask("paid", { postage: q.annas });
-                  }
-                }}
-              >
-                Stamp it paid
-              </button>
-              {refusal && (
-                <Says who="veena" className="mt-3">
-                  {refusal}
-                </Says>
+        {/*
+          The story's third line: the PIN. Veena only reads it out when the balance shows
+          exactly the weight the Old Greenhouse always sent, using the real sums above.
+        */}
+        {(!story.quiet || found) && (
+          <div className="counter-frame mt-5" data-pin-puzzle={found ? "found" : "open"}>
+            <div className="counter-card">
+              <p className="font-hand text-xl text-ink">The Old Greenhouse, line three: the PIN</p>
+              {found ? (
+                <div className="chit mt-2" data-chit>
+                  <p>Read out by Veena from her book:</p>
+                  <p>
+                    <strong className="font-hand text-2xl text-wine">{CLUE_TEXT.pin}</strong>
+                  </p>
+                  <p className="mt-1 text-sm text-pencil">Write it on the envelope at the front counter, with the lane and the house.</p>
+                </div>
+              ) : (
+                <>
+                  <Says who="veena" className="mt-2">
+                    The greenhouse always sent parcels of exactly {PIN_TOLAS} tolas. Make my balance read {PIN_TOLAS}, nothing that wriggles, and I&rsquo;ll
+                    read you its PIN.
+                  </Says>
+                  <button
+                    type="button"
+                    id="read-pin"
+                    className="btn btn-ink mt-4"
+                    onClick={() => {
+                      const off = q.tolas - PIN_TOLAS;
+                      if (!q.ok) setRefusal(`Not with that on my balance. ${q.problems[0]}`);
+                      else if (off !== 0) setRefusal(`${q.tolas} ${q.tolas === 1 ? "tola" : "tolas"}. ${off > 0 ? `Take ${off} off` : `Add ${-off} more`}: I need exactly ${PIN_TOLAS}.`);
+                      else {
+                        setRefusal("");
+                        completeTask("pin");
+                      }
+                    }}
+                  >
+                    Ask Veena to read the PIN
+                  </button>
+                  <div aria-live="polite">
+                    {refusal && (
+                      <Says who="veena" className="mt-3">
+                        {refusal}
+                      </Says>
+                    )}
+                  </div>
+                </>
               )}
-            </>
-          )}
-        </div>
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );

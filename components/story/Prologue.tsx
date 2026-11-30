@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { DEMO_LOST_PATH } from "@/lib/sections";
-import { hasStarted, isDone, progress } from "@/lib/journey-model";
-import { completeTask } from "@/lib/journey";
+import { isDone } from "@/lib/journey-model";
 import { useStory, useVisits } from "@/lib/hooks";
-import { MISSION, REPLY_LETTER, missionStatus, nextAction } from "@/lib/story";
+import { MISSION, REPLY_LETTER, missionStatus } from "@/lib/story";
+import { Envelope } from "./Envelope";
 import { Says } from "./Says";
 
 const LOST_AGAIN = ["/old-greenhouse/potting-shed", "/letters/to-the-banyan-tree", "/blog/2019/monsoon-notes", "/shop/kites.php", "/register/page-7", "/chai/second-cup"];
@@ -19,7 +19,7 @@ export function getLostAgain() {
 }
 
 /** The envelope on the counter: pencilled address, crossed out, a wax seal. */
-function Envelope({ delivered }: { delivered: boolean }) {
+function EnvelopeArt({ delivered }: { delivered: boolean }) {
   return (
     <svg viewBox="0 0 240 170" className="w-full max-w-[17rem]" aria-hidden="true" focusable="false">
       <g transform="rotate(-4 120 85)">
@@ -42,70 +42,58 @@ function Envelope({ delivered }: { delivered: boolean }) {
 }
 
 /**
- * The home page's prologue: tonight's undeliverable letter, the mission, and
- * a clear way to start, continue, or finish. Everything works without it:
- * it only points at real pages.
+ * The front counter's story card: the letter for the Old Greenhouse. Before
+ * the gali it says what the mission is; after it, the envelope waits for the
+ * new address; after the delivery, the counter says thank you.
  */
 export function Prologue() {
   const j = useStory();
   const visits = useVisits();
-  const started = hasStarted(j);
+  const started = isDone(j, "delivered");
   const finished = isDone(j, "finished");
-  const next = nextAction(j);
-  const { done, total } = progress(j);
 
   return (
-    <section id="prologue" tabIndex={-1} className="mx-auto mt-12 max-w-6xl px-4 sm:px-6" aria-labelledby="prologue-title" data-prologue>
+    <section id="prologue" tabIndex={-1} className="mx-auto mt-12 max-w-6xl px-4 sm:px-6" aria-labelledby="prologue-title" data-prologue={finished ? "done" : started ? "envelope" : "start"}>
       <div className="counter-frame">
         <div className="counter-card grid gap-8 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:items-center">
           <div className="justify-self-center">
-            <Envelope delivered={finished} />
+            <EnvelopeArt delivered={finished} />
           </div>
           <div>
             <p className="font-hand text-xl text-ink">Tonight&rsquo;s letter</p>
             <h2 id="prologue-title" className="mt-1 text-3xl text-wine sm:text-4xl">
-              {finished ? "The Old Greenhouse has its letter" : "A letter nobody can deliver"}
+              {finished ? "The Old Greenhouse has its letter" : started ? "Where did the Old Greenhouse go?" : "A letter nobody can deliver"}
             </h2>
 
             {!started && (
               <>
                 <Says who="jayesh" className="mt-4">
-                  A letter for the Old Greenhouse keeps coming back. It moved, and nobody wrote down where. Will you help me find it?
+                  This letter is for the Old Greenhouse, at its old address. Walk it down the gali and see who takes it.
                 </Says>
                 <p className="mt-4 max-w-xl">
-                  <strong>Your mission:</strong> {MISSION} Four of us each know a piece of the way, and who&rsquo;s awake depends on the time where you are.
+                  <strong>Your mission:</strong> {MISSION} Who helps you depends on whose shift it is, by your own clock.
                 </p>
-                <div className="mt-5 flex flex-wrap gap-3">
-                  <Link prefetch={false} href={DEMO_LOST_PATH} className="btn btn-ink" onClick={() => completeTask("signed")} data-take-letter>
-                    Take the letter down the gali
-                  </Link>
-                  <Link href="/staff" className="btn btn-paper">
-                    Meet the staff first
-                  </Link>
-                </div>
+                <Link prefetch={false} href={DEMO_LOST_PATH} className="btn btn-ink mt-5" data-take-letter>
+                  Take the letter down the gali
+                </Link>
               </>
             )}
 
             {started && !finished && (
               <>
                 <Says who="jayesh" className="mt-4">
-                  Welcome back. {missionStatus(j)}
+                  It moved, with no forwarding address. Tanuja, Ashwini and Veena each know one line of the new one. {missionStatus(j)}
                 </Says>
-                <p className="mt-3 text-pencil">
-                  Route card: {done} of {total} stamps.
-                </p>
-                {next && (
-                  <Link prefetch={false} href={next.href} className="btn btn-ink mt-4" data-continue>
-                    Continue: {next.label}
-                  </Link>
-                )}
+                <div className="mt-5">
+                  <Envelope journey={j} />
+                </div>
               </>
             )}
 
             {finished && (
               <>
                 <Says who="jayesh" className="mt-4">
-                  Thank you, helper. The greenhouse is green and happy in Ashwini&rsquo;s planter.
+                  Thank you, helper. The greenhouse is green and happy in Chameli Gali.
                 </Says>
                 {visits >= 3 && (
                   <div className="reply-letter mt-4" data-reply-letter>
@@ -125,8 +113,8 @@ export function Prologue() {
             )}
 
             <p className="mt-6 max-w-2xl text-sm text-pencil">
-              How it works: every address on this site that doesn&rsquo;t exist ends at Jayesh&rsquo;s dead letter desk, with a real HTTP 404. There your address
-              becomes a gali: every real page is a house. Knock, peek through the letterboxes, and hand your letter to the house that takes it.
+              How it works: every address on this site that doesn&rsquo;t exist ends at the dead letter desk, with a real HTTP 404. There your address becomes
+              a gali: every real page is a house. Knock, peek through the letterboxes, and hand your letter to the house that takes it.
             </p>
           </div>
         </div>

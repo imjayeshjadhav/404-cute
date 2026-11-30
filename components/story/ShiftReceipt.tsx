@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { formatAnnas } from "@/lib/data/rates";
 import { clockTime, shortDate } from "@/lib/format";
 import { hasStarted, isDone, type Journey, type TaskId } from "@/lib/journey-model";
 import { useStory } from "@/lib/hooks";
-import { NAME, deliveredToName, nextAction } from "@/lib/story";
+import { deliveredToName, nextAction } from "@/lib/story";
 import { getLostAgain } from "./Prologue";
 
 function lines(j: Journey): { task: TaskId; item: string; detail: string }[] {
@@ -13,14 +12,13 @@ function lines(j: Journey): { task: TaskId; item: string; detail: string }[] {
   const add = (task: TaskId, item: string, detail: string) => {
     if (isDone(j, task)) out.push({ task, item, detail });
   };
-  add("signed", "Took the letter at the counter", "from Jayesh");
-  add("delivered", "Handed a lost letter over in the gali", deliveredToName(j) ? `to ${deliveredToName(j)}` : "to the right house");
-  add("register", "Clue: the lane, Gali No. 404", "from Tanuja's register");
-  add("planted", "Clue: the house, the planter", "from Ashwini's tomato label");
-  add("paid", "Clue: PIN 404 007", j.postage ? `postage ${formatAnnas(j.postage)}, stamped by Veena` : "postage free, stamped by Veena");
-  add("carrier", "Found a carrier", j.carrier ? `${NAME[j.carrier]}, on shift` : "someone on shift");
-  add("finished", "Delivered the Old Greenhouse's letter", "to the planter, with all four staff");
-  add("secret", "Knocked three times on an empty door", "a secret stamp");
+  add("delivered", "Took the Old Greenhouse's letter down the gali", deliveredToName(j) ? `${deliveredToName(j)} handed it back: moved` : "it had moved");
+  add("lane", "Line one: Chameli Gali", "Tanuja's riddle, at Your Mohalla");
+  add("house", "Line two: No. 12", "the tomato's label, at Seeds & Parcels");
+  add("pin", "Line three: PIN 404 007", "seven tolas on Veena's balance");
+  add("addressed", "Wrote the new address on the envelope", "at the front counter");
+  add("finished", "Delivered the letter to the Old Greenhouse", "Chameli Gali, No. 12");
+  add("secret", "Knocked three times on an empty door", "a note from a former tenant");
   return out.sort((a, b) => (j.done[a.task] ?? 0) - (j.done[b.task] ?? 0));
 }
 
@@ -70,7 +68,7 @@ export function ShiftReceipt() {
       {finished ? (
         <div className="mt-5 text-center">
           <p className="font-hand text-2xl text-ink">Shift ended. The chai&rsquo;s gone cold.</p>
-          <p className="mt-1">Come back tomorrow: your tomato will have fruit, and somebody may have written to you.</p>
+          <p className="mt-1">Come back after dark: the staff change shifts, and somebody may have written to you.</p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
             <Link href="/" className="btn btn-paper btn-small">
               Back to the front counter

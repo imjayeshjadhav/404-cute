@@ -7,6 +7,7 @@ import { GARDEN_KEY, PLANTER_SIZE, plant, serializeGarden } from "@/lib/garden";
 import { useGarden, useGardenClock } from "@/lib/hooks";
 import { removeKey, writeKey } from "@/lib/store";
 import { completeTask } from "@/lib/journey";
+import { TOMATO_LABEL } from "@/lib/story";
 
 const STEM = "#256b3e";
 
@@ -85,7 +86,7 @@ export function SeedShelf() {
   const tomato = garden.find((p) => p.p === "greenhouse-tomato");
   const tomatoUp = Boolean(tomato && now > 0 && growthStage(now - tomato.t) >= 1);
   useEffect(() => {
-    if (tomatoUp) completeTask("planted");
+    if (tomatoUp) completeTask("house");
   }, [tomatoUp]);
 
   const doPlant = () => {
@@ -159,7 +160,7 @@ export function SeedShelf() {
                     <span className="font-bold">{pk.name}:</span> {GROWTH_NAMES[stage]}
                     {p.p === "greenhouse-tomato" && stage >= 1 && (
                       <span className="font-hand block text-lg text-ink" data-tomato-label>
-                        Label: &ldquo;grown at: the planter, Seeds &amp; Parcels&rdquo;
+                        Label: &ldquo;{TOMATO_LABEL}&rdquo;
                       </span>
                     )}
                   </li>

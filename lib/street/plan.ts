@@ -1,6 +1,7 @@
 import { SECTIONS, SECTION_BY_ID, pageMentions, type SectionId } from "../sections";
 import { cleanAddress, formatPin, hashString, pinCode, sortLetter } from "../sorter";
 import type { TownEntry } from "../town-model";
+import { isGreenhouseAddress } from "../journey-model";
 import { classifySegments, extensionOf, patternKinds, primaryKind, splitPath, type AddressKind, type SegmentKind } from "./kinds";
 import { specFor, specForAddress, specForSection, type HouseSpec } from "./house";
 
@@ -41,6 +42,8 @@ export interface PlanHouse {
     ext?: string;
     /** For the "... N more" plot: how many segments it stands for. */
     collapsed?: number;
+    /** The story's finale: on the Old Greenhouse's new address, the letter's door is the greenhouse itself. */
+    greenhouse?: boolean;
   };
   ghost?: { address: string; t: number; to?: SectionId };
 }
@@ -77,6 +80,8 @@ export interface StreetPlan {
   collapsed: number;
   /** Closest real pages by similarity, best first (only pages that scored). */
   ranking: { sectionId: SectionId; score: number }[];
+  /** True on the Old Greenhouse's new address (the story's finale): its door takes the letter. */
+  greenhouse: boolean;
 }
 
 const MAX_LOTS = 4;
@@ -122,6 +127,7 @@ export function buildStreet(rawPath: string): StreetPlan {
   const segments = splitPath(address);
   const segKinds = classifySegments(segments);
   const seed = hashString(address.toLowerCase());
+  const greenhouse = isGreenhouseAddress(address);
 
   const sortedRoutes = sortedReal();
   const firstLower = (segments[0] ?? "").toLowerCase();
@@ -170,7 +176,15 @@ export function buildStreet(rawPath: string): StreetPlan {
     label: l.label,
     plate: "",
     spec: specForAddress(`${address}${l.prefix}`),
-    lot: { kind: l.kind, prefix: l.prefix, letterDoor: l.letterDoor, garden: realFirst !== null, ext: l.ext, collapsed: l.collapsed },
+    lot: {
+      kind: l.kind,
+      prefix: l.prefix,
+      letterDoor: l.letterDoor,
+      garden: realFirst !== null,
+      ext: l.ext,
+      collapsed: l.collapsed,
+      ...(greenhouse && l.letterDoor ? { greenhouse: true } : {}),
+    },
   });
 
   // Houses, alphabetical, with the lots inserted where the address would sort.
@@ -196,7 +210,7 @@ export function buildStreet(rawPath: string): StreetPlan {
 
   return {
     address,
-    pin: pinCode(address),
+    pin: greenhouse ? "404007" : pinCode(address),
     segments,
     kinds: kinds.length ? kinds : ["plain"],
     primary,
@@ -208,6 +222,7 @@ export function buildStreet(rawPath: string): StreetPlan {
     seed,
     collapsed,
     ranking,
+    greenhouse,
   };
 }
 

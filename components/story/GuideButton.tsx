@@ -5,8 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DEMO_LOST_PATH } from "@/lib/sections";
-import { isDone, pageFromPath, type PageId, type TaskId } from "@/lib/journey-model";
-import { OPEN_GUIDE_EVENT, TASK_EVENT, completeTask, markWelcomed, recordPageSeen } from "@/lib/journey";
+import { isDone, isGreenhouseAddress, pageFromPath, type PageId, type TaskId } from "@/lib/journey-model";
+import { OPEN_GUIDE_EVENT, TASK_EVENT, markWelcomed, recordPageSeen } from "@/lib/journey";
 import { useHour, useStory } from "@/lib/hooks";
 import { leadGuide } from "@/lib/shift";
 import { NAME, arrive, taskDone, welcome, type Line } from "@/lib/story";
@@ -16,13 +16,13 @@ import { StaffFace } from "./StaffFace";
 const GuidePanel = dynamic(() => import("./GuidePanel").then((m) => m.GuidePanel), { ssr: false });
 
 /** The task each page is about, for the "no interaction" hint. */
-const PAGE_TASK: Partial<Record<PageId, TaskId>> = { gali: "delivered", stamps: "register", parcels: "planted", rates: "paid", staff: "carrier" };
+const PAGE_TASK: Partial<Record<PageId, TaskId>> = { stamps: "lane", parcels: "house", rates: "pin" };
 
 const DAY = 20 * 60 * 60 * 1000;
 const IDLE_MS = 40_000;
 const BUBBLE_MS = 6_500;
 
-type Bubble = { kind: "welcome"; lines: Line[] } | { kind: "say"; line: Line };
+type Bubble = { kind: "welcome"; line: Line } | { kind: "say"; line: Line };
 
 /**
  * The guide in the bottom-right corner of every page: whoever is on shift by
@@ -42,9 +42,9 @@ export function GuideButton() {
   const [bubble, setBubble] = useState<Bubble | null>(null);
   const [dot, setDot] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const latest = useRef({ j, lead, hour, open });
+  const latest = useRef({ j, lead, hour, open, page });
   useEffect(() => {
-    latest.current = { j, lead, hour, open };
+    latest.current = { j, lead, hour, open, page };
   });
 
   // Arriving on a page: one line, once per page per day. Never on the 404 before delivery
@@ -58,10 +58,11 @@ export function GuideButton() {
     const show = window.setTimeout(() => {
       const { j: cur, lead: who, hour: h } = latest.current;
       if (page === "home" && !cur.welcomed) {
-        setBubble({ kind: "welcome", lines: welcome(who, h) });
+        setBubble({ kind: "welcome", line: { who, text: welcome(who) } });
         return;
       }
-      if (page === "gali" && !isDone(cur, "delivered")) return;
+      // On a 404 the gali's own speaker is the one voice: the corner guide stays quiet.
+      if (page === "gali") return;
       if (Date.now() - seenAt < DAY) return;
       setBubble({ kind: "say", line: { who, text: arrive(page, who, cur, h) } });
     }, 700);
@@ -81,8 +82,9 @@ export function GuideButton() {
   useEffect(() => {
     const onTask = (e: Event) => {
       const task = (e as CustomEvent<TaskId>).detail;
-      const { j: cur, open: isOpen } = latest.current;
-      if (cur.quiet && task !== "finished") return;
+      const { j: cur, open: isOpen, page: here } = latest.current;
+      // The gali shows its own moments (hand-back, secret, delivery): one voice on a 404.
+      if (here === "gali" || (cur.quiet && task !== "finished")) return;
       if (!isOpen) {
         setBubble({ kind: "say", line: taskDone(task, cur) });
         setDot(true);
@@ -150,9 +152,8 @@ export function GuideButton() {
     });
   }, []);
 
-  const answerWelcome = (start: boolean) => {
+  const answerWelcome = () => {
     markWelcomed();
-    if (start) completeTask("signed");
     setBubble(null);
   };
 
@@ -164,16 +165,14 @@ export function GuideButton() {
         <div className="guide-bubble paper" role="status" aria-live="polite" data-guide-bubble={bubble.kind}>
           {bubble.kind === "welcome" ? (
             <>
-              {bubble.lines.map((l, i) => (
-                <p key={i} className="guide-line">
-                  <strong className="guide-who">{NAME[l.who]}:</strong> {l.text}
-                </p>
-              ))}
+              <p className="guide-line">
+                <strong className="guide-who">{NAME[bubble.line.who]}:</strong> {bubble.line.text}
+              </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <Link href={DEMO_LOST_PATH} prefetch={false} className="btn btn-ink btn-small" onClick={() => answerWelcome(true)}>
+                <Link href={DEMO_LOST_PATH} prefetch={false} className="btn btn-ink btn-small" onClick={answerWelcome}>
                   Start the search
                 </Link>
-                <button type="button" className="btn btn-paper btn-small" onClick={() => answerWelcome(false)}>
+                <button type="button" className="btn btn-paper btn-small" onClick={answerWelcome}>
                   Not now
                 </button>
               </div>
@@ -189,7 +188,7 @@ export function GuideButton() {
         </div>
       )}
 
-      {everOpened && <GuidePanel open={open} onClose={close} page={page} hour={Math.max(0, hour)} journey={j} />}
+      {everOpened && <GuidePanel open={open} onClose={close} page={page} hour={Math.max(0, hour)} journey={j} greenhouseStreet={isGreenhouseAddress(pathname ?? "")} />}
 
       <button
         ref={buttonRef}

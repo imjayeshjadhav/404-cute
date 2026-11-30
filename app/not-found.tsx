@@ -11,6 +11,7 @@ import { BackButton } from "@/components/letter/BackButton";
 import { AskAtCounter } from "@/components/letter/AskAtCounter";
 import { StreetDirectory } from "@/components/street/StreetDirectory";
 import { LostInLanguages } from "@/components/letter/LostInLanguages";
+import { LampTeaser } from "@/components/street/LampTeaser";
 
 // The interactive gali is code-split, so the rest of the site never downloads it.
 // It is still rendered on the server, so the street is in the first HTML.
@@ -56,10 +57,13 @@ export default async function NotFound() {
           <p className="anim-rise delay-2 text-lg leading-relaxed">
             You followed a link to{" "}
             <span className="inline-block max-w-full rounded bg-cream px-1.5 align-bottom font-bold text-graphite [overflow-wrap:anywhere]">{plan.address}</span>
-            , but no page lives at that address any more. Nothing is broken on your side.{" "}
-            {suggestHome
-              ? "Jayesh the mole can't read where it went, so the front counter is the best place to start again."
-              : `Jayesh the mole thinks it belongs in ${dest.label}.`}
+            {plan.greenhouse
+              ? ", the Old Greenhouse's new address. No page of this site lives here: the greenhouse does. Walk down the lane below and hand its letter over, or head home any time."
+              : `, but no page lives at that address any more. Nothing is broken on your side. ${
+                  suggestHome
+                    ? "Jayesh the mole can't read where it went, so the front counter is the best place to start again."
+                    : `Jayesh the mole thinks it belongs in ${dest.label}.`
+                }`}
           </p>
           {sender && <p className="font-hand mt-2 text-xl text-pencil">Postmarked from {sender}. Whoever sent you might like to know.</p>}
           <div className="anim-rise delay-3 mt-4 flex flex-wrap gap-3">
@@ -95,13 +99,21 @@ export default async function NotFound() {
         <LostInLanguages destLabel={suggestHome ? null : dest.label} destHref={suggestHome ? null : dest.href} />
       </div>
 
-      <div className="mt-12">
-        <StreetDirectory plan={plan} />
-      </div>
-
-      <div className="mt-12">
-        <AskAtCounter initialHint={explainGuess(sortLetter(plan.address))} />
-      </div>
+      {/*
+        Everything else that helps, folded away so the first screen stays simple: the
+        street in words, the search counter and (from the third visit) your mohalla.
+        A plain <details>: it works without JavaScript and screen readers can open it.
+      */}
+      <details className="more-ways mt-10" data-more-ways>
+        <summary className="more-ways-summary">More ways home: every page in words, and a search counter</summary>
+        <div className="mt-6">
+          <StreetDirectory plan={plan} />
+        </div>
+        <div className="mt-10">
+          <AskAtCounter initialHint={explainGuess(sortLetter(plan.address))} />
+        </div>
+        <LampTeaser />
+      </details>
     </main>
   );
 }

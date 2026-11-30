@@ -84,7 +84,8 @@ export async function defects(base) {
     check("With JavaScript off it still explains what happened", /packed up and moved/.test(text) && /no page lives at that address/.test(text));
     const links = await page.$$eval("main a", (a) => a.map((x) => x.getAttribute("href")));
     check("With JavaScript off it still offers links home and to the nearest page", links.includes("/") && links.includes("/parcels"), links.slice(0, 8).join(","));
-    check("With JavaScript off the gali is in the page as a text directory", /The gali, as a directory/.test(text) && /your letter's door/.test(text) && /Seeds & Parcels/.test(text));
+    const html = await page.$eval("body", (e) => e.textContent);
+    check("With JavaScript off the gali is in the page as a text directory (inside “More ways home”)", /The gali, as a directory/.test(html) && /your letter's door/.test(html) && /Seeds & Parcels/.test(html) && (await page.$("details[data-more-ways]")) !== null);
     check("With JavaScript off the gali is already drawn", (await page.$$("[data-gali] li.slot")).length >= 8);
     await page.close();
   }
@@ -92,6 +93,7 @@ export async function defects(base) {
   // ---- The counter search: empty, offline, busy
   {
     const { page } = await open(browser, base, "/letters/to-the-old-greenhouse");
+    await page.$eval("details[data-more-ways]", (d) => (d.open = true));
     await page.type('input[name="q"]', "x");
     await page.click("xpath/.//button[contains(., 'Ask Jayesh')]");
     await sleep(300);
@@ -113,6 +115,7 @@ export async function defects(base) {
   }
   {
     const { page } = await open(browser, base, "/letters/to-the-old-greenhouse");
+    await page.$eval("details[data-more-ways]", (d) => (d.open = true));
     await page.type('input[name="q"]', "tomato seeds");
     await page.click("xpath/.//button[contains(., 'Ask Jayesh')]");
     await sleep(1000);

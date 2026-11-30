@@ -3,7 +3,6 @@ import { SECTION_BY_ID } from "@/lib/sections";
 import { PageHead } from "@/components/site/PageHead";
 import { Mohalla } from "@/components/street/Mohalla";
 import { RegisterEntry } from "@/components/story/RegisterEntry";
-import { NextDoor } from "@/components/story/Says";
 
 const page = SECTION_BY_ID.stamps;
 
@@ -20,7 +19,6 @@ export default function MohallaPage() {
       <div className="mt-12">
         <Mohalla />
       </div>
-      <NextDoor page="stamps" />
     </main>
   );
 }

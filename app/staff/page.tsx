@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DEMO_LOST_PATH, SECTION_BY_ID } from "@/lib/sections";
 import { PageHead } from "@/components/site/PageHead";
-import { NextDoor } from "@/components/story/Says";
 import { ShiftRota } from "@/components/staff/ShiftRota";
 
 const page = SECTION_BY_ID.staff;
@@ -23,7 +22,6 @@ export default function StaffPage() {
         </Link>
         .
       </p>
-      <NextDoor page="staff" />
     </main>
   );
 }

@@ -6,8 +6,10 @@ import { doorsBetween, type PlanHouse, type StreetPlan } from "@/lib/street/plan
 import { lotFacts, tenantNote, whyLine } from "@/lib/guide";
 import { shortDate } from "@/lib/format";
 import { useStory } from "@/lib/hooks";
-import { isDone } from "@/lib/journey-model";
-import { GALI_NOTE } from "@/lib/story";
+import { isDone, isStoryLetter } from "@/lib/journey-model";
+import { GREENHOUSE, HANDBACK } from "@/lib/story";
+import { Says } from "@/components/story/Says";
+import { GreenhouseDelivered } from "@/components/story/GreenhouseDelivered";
 
 interface Props {
   plan: StreetPlan;
@@ -34,6 +36,8 @@ export function Doorstep(props: Props) {
   const { plan, houses, house, visits, knocked, peeked, delivered, nudge, mohallaCount } = props;
   const outcome = useMemo(() => sortLetter(plan.address), [plan.address]);
   const story = useStory();
+
+  if (delivered && plan.greenhouse) return <GreenhouseDelivered plan={plan} />;
 
   if (delivered) {
     const to = houses.find((h) => h.id === delivered);
@@ -88,18 +92,15 @@ export function Doorstep(props: Props) {
             </div>
           </div>
         </div>
-        {!story.quiet && !isDone(story, "register") && (
+        {/* Chapter 1 of the story, only for the Old Greenhouse's letter: it comes back. It moved. */}
+        {isStoryLetter(plan.address) && !story.quiet && (
           <div className="border-t border-dashed border-wax px-6 py-4 sm:px-8" data-gali-note>
-            <p>
-              <span className="font-hand text-xl text-ink">The house gave a note back: </span>
-              <span className="font-hand text-xl">{GALI_NOTE}</span>
-            </p>
-            <p className="mt-1 text-sm text-pencil">
-              That&rsquo;s the start of tonight&rsquo;s story: finding where the Old Greenhouse moved. It&rsquo;s optional, and your way home is above.
-            </p>
-            <Link href="/stamps" className="btn btn-paper btn-small mt-3">
-              Ask Tanuja at the register
-            </Link>
+            <Says who={HANDBACK.who}>{HANDBACK.text}</Says>
+            {!isDone(story, "lane") && (
+              <Link href="/stamps" className="btn btn-paper btn-small mt-3">
+                Ask Tanuja at Your Mohalla
+              </Link>
+            )}
           </div>
         )}
         <p className="border-t border-soil/15 px-6 py-3 text-sm text-pencil sm:px-8">
@@ -143,6 +144,9 @@ export function Doorstep(props: Props) {
                       <li key={d}>{d}</li>
                     ))}
                   </ul>
+                  <Link href={section.href} className="btn btn-paper btn-small mt-3" data-door-go>
+                    Go to {section.label}
+                  </Link>
                   {isDest && (
                     <p className="mt-3 max-w-xl rounded-lg bg-pink-soft/70 px-3 py-2">
                       <span className="font-hand text-lg text-ink">Why Jayesh thinks this is the one: </span>
@@ -164,7 +168,24 @@ export function Doorstep(props: Props) {
           )}
 
           {/* ---------- vacant plots ---------- */}
-          {house.type === "lot" && house.lot && (
+          {house.type === "lot" && house.lot?.greenhouse && (
+            <>
+              <p className="font-hand text-xl text-ink">Number {house.plate}, Chameli Gali</p>
+              <h3 id="doorstep-title" className="mt-1 text-2xl text-wine sm:text-3xl">
+                {GREENHOUSE.name}
+              </h3>
+              <p className="mt-2 max-w-xl">{knocked ? GREENHOUSE.knock : "The lamps are lit. Knock, peek through the letterbox, then hand the letter over."}</p>
+              {peeked && (
+                <blockquote className="mt-3 max-w-xl border-l-4 border-ink pl-4">
+                  <span className="font-hand text-lg text-pencil">Through the letterbox:</span>
+                  <br />
+                  {GREENHOUSE.peek}
+                </blockquote>
+              )}
+            </>
+          )}
+
+          {house.type === "lot" && house.lot && !house.lot.greenhouse && (
             <>
               <p className="font-hand text-xl text-ink">{house.lot.letterDoor ? `Number ${house.plate}, your letter's door` : `Number ${house.plate}, an empty plot`}</p>
               <h3 id="doorstep-title" className="mt-1 text-2xl text-wine sm:text-3xl">
